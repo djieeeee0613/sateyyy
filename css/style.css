@@ -10,7 +10,9 @@
   --line: #ecd3a8;
 }
 
-* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+/* touch-action: manipulation 讓手機快速連點不會放大（仍可捲動和雙指縮放） */
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 html, body { margin: 0; height: 100%; }
 body {
   background: #e9d6b2;
