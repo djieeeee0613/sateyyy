@@ -19,8 +19,10 @@
 index.html             入口
 css/style.css          樣式
 js/i18n.js             三語字典（繁中 / English / Bahasa Melayu），改翻譯改這裡
+js/bgm.js              背景音樂與環境音（音量在檔案最上面調）
 js/art.js              SVG 圖示與場景元件
 js/game.js             遊戲流程、計分、結局
+assets/audio/           背景音樂與環境音 MP3
 assets/bg-shophouse.svg 首頁：kopitiam 店屋外觀
 assets/bg-kopitiam.svg  遊戲背景：kopitiam 店內
 ```
@@ -50,3 +52,12 @@ git push -u origin main
 等一兩分鐘就會出現在 `https://<你的帳號>.github.io/<repo 名稱>/`。
 
 > 更新程式後，記得把 `index.html` 裡的 `?v=` 數字加一，玩家的瀏覽器才不會吃到舊的快取。
+
+## 音樂來源
+
+兩段音檔都是 [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)（公眾領域貢獻），可自由使用，這裡仍標明出處。
+
+| 檔案 | 用途 | 來源 | 作者／上傳者 |
+| --- | --- | --- | --- |
+| `assets/audio/rasa-sayang-cc0.mp3` | 背景音樂 | [Rasa Sayang.ogg — Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Rasa_Sayang.ogg)（使用 MP3 轉檔版） | Syntax Media |
+| `assets/audio/kopitiam-cc0.mp3` | 馬來西亞咖啡店環境音 | [Coffeeshop.wav — Freesound](https://freesound.org/people/adoreonline/sounds/510250/)（使用 MP3 預覽版） | adoreonline |

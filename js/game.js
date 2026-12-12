@@ -985,11 +985,14 @@
   $('#btnResEndings').addEventListener('click', openEndings);
   $('#btnCloseModal').addEventListener('click', () => $('#modal').classList.add('hidden'));
   $('#modal').addEventListener('click', (e) => { if (e.target.id === 'modal') $('#modal').classList.add('hidden'); });
-  $('#btnSound').addEventListener('click', () => {
+  // 首頁和遊戲中各有一顆靜音鍵，同時控制音效、音樂和環境音
+  const soundBtns = [$('#btnSound'), $('#btnSoundHome')];
+  soundBtns.forEach((btn) => btn.addEventListener('click', () => {
     Sfx.on = !Sfx.on;
-    $('#btnSound').textContent = Sfx.on ? '🔊' : '🔇';
+    soundBtns.forEach((b) => { b.textContent = Sfx.on ? '🔊' : '🔇'; });
+    Bgm.setOn(Sfx.on);
     if (!Sfx.on) { Sfx.stopBlend(); Sfx.setSizzle(0); }
-  });
+  }));
 
   // ================= 主迴圈 =================
   function loop(t) {
