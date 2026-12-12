@@ -312,9 +312,23 @@ button { font-family: inherit; color: inherit; cursor: pointer; }
 #toast {
   position: absolute; left: 50%; top: 66px; transform: translate(-50%, -20px); z-index: 30;
   background: rgba(60, 35, 15, .9); color: #fff; padding: 8px 16px; border-radius: 14px; font-size: 14px; font-weight: 500;
-  opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; white-space: nowrap; max-width: 92%;
+  opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; width: max-content; max-width: 88%; text-align: center;
 }
 #toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* ---------- 語言切換 ---------- */
+.lang-row { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 6px; margin: 16px 18px 0; }
+.lang-label { font-size: 12px; color: var(--brown2); font-weight: 600; margin-right: 2px; }
+.lang-btn {
+  border: 2px solid #ebc994; border-radius: 14px; background: #fffaf0; padding: 4px 12px;
+  font-size: 13px; font-weight: 600; color: var(--brown);
+}
+.lang-btn.on { border-color: var(--red2); background: linear-gradient(#f26e4c, #d9442b); color: #fff; box-shadow: 0 2px 0 #a93220; }
+
+/* 英文、馬來文字比較長：允許換行 */
+.item span, .item small { text-align: center; overflow-wrap: anywhere; }
+.btn { text-align: center; line-height: 1.15; }
+html[lang="en"] .item, html[lang="ms"] .item { font-size: 12px; }
 
 @media (max-height: 700px) {
   .tray { min-height: 150px; gap: 5px; padding-top: 5px; }

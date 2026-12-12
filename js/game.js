@@ -3,73 +3,56 @@
   'use strict';
 
   const { f, clamp, mix, grad, hex2rgb, ICON } = Art;
+  const T = (k, v) => I18N.t(k, v);
   const $ = (s, r) => (r || document).querySelector(s);
   const $$ = (s, r) => [...(r || document).querySelectorAll(s)];
   const rand = (a, b) => a + Math.random() * (b - a);
 
   // ================= 資料 =================
   const MARINADE = {
-    shallot:    { name: '紅蔥頭', ms: 'Bawang merah', color: '#c06088', tab: 'spice', core: 4 },
-    garlic:     { name: '蒜頭',   ms: 'Bawang putih', color: '#f1e9d2', tab: 'spice', core: 4 },
-    lemongrass: { name: '香茅',   ms: 'Serai',        color: '#b9cf6a', tab: 'spice', core: 4 },
-    turmeric:   { name: '薑黃',   ms: 'Kunyit',       color: '#e8902a', tab: 'spice', core: 4 },
-    galangal:   { name: '南薑',   ms: 'Lengkuas',     color: '#ead2ae', tab: 'spice', extra: 2 },
-    coriander:  { name: '芫荽籽', ms: 'Ketumbar',     color: '#b08a52', tab: 'spice', extra: 2 },
-    cumin:      { name: '小茴香', ms: 'Jintan',       color: '#8a6a3a', tab: 'spice', extra: 1 },
-    gula:       { name: '椰糖',   ms: 'Gula Melaka',  color: '#8a4a22', tab: 'season', extra: 3 },
-    salt:       { name: '鹽',     ms: 'Garam',        color: '#ffffff', tab: 'season', extra: 2 },
-    soy:        { name: '醬油',   ms: 'Kicap',        color: '#3a2418', tab: 'season', extra: 1 },
-    oil:        { name: '油',     ms: 'Minyak',       color: '#f2c94c', tab: 'season', extra: 1 },
-    durian:     { name: '榴槤',   ms: 'Durian',       color: '#d8cf5a', tab: 'weird', troll: true },
-    kopi:       { name: '咖啡粉', ms: 'Serbuk kopi',  color: '#4a2c1a', tab: 'weird', troll: true },
-    condensed:  { name: '煉乳',   ms: 'Susu pekat',   color: '#f6efd9', tab: 'weird', troll: true },
+    shallot:    { color: '#c06088', tab: 'spice', core: 4 },
+    garlic:     { color: '#f1e9d2', tab: 'spice', core: 4 },
+    lemongrass: { color: '#b9cf6a', tab: 'spice', core: 4 },
+    turmeric:   { color: '#e8902a', tab: 'spice', core: 4 },
+    galangal:   { color: '#ead2ae', tab: 'spice', extra: 2 },
+    coriander:  { color: '#b08a52', tab: 'spice', extra: 2 },
+    cumin:      { color: '#8a6a3a', tab: 'spice', extra: 1 },
+    gula:       { color: '#8a4a22', tab: 'season', extra: 3 },
+    salt:       { color: '#ffffff', tab: 'season', extra: 2 },
+    soy:        { color: '#3a2418', tab: 'season', extra: 1 },
+    oil:        { color: '#f2c94c', tab: 'season', extra: 1 },
+    durian:     { color: '#d8cf5a', tab: 'weird', troll: true },
+    kopi:       { color: '#4a2c1a', tab: 'weird', troll: true },
+    condensed:  { color: '#f6efd9', tab: 'weird', troll: true },
   };
   const MEATS = {
-    chicken: { name: '雞腿肉', ms: 'Ayam',    raw: '#f0b9a6' },
-    beef:    { name: '牛肉',   ms: 'Daging',  raw: '#b8434a' },
-    mutton:  { name: '羊肉',   ms: 'Kambing', raw: '#a5465a' },
+    chicken: { raw: '#f0b9a6' },
+    beef:    { raw: '#b8434a' },
+    mutton:  { raw: '#a5465a' },
   };
   const TIMES = {
-    t10:   { name: '10 分鐘', ms: '10 minit',   pts: 1, tint: 0.3 },
-    t1h:   { name: '1 小時',  ms: '1 jam',      pts: 4, tint: 0.7 },
-    night: { name: '隔夜',    ms: 'Semalaman',  pts: 6, tint: 1 },
-    d3:    { name: '三天',    ms: '3 hari',     pts: 0, tint: 1 },
+    t10:   { pts: 1, tint: 0.3 },
+    t1h:   { pts: 4, tint: 0.7 },
+    night: { pts: 6, tint: 1 },
+    d3:    { pts: 0, tint: 1 },
   };
   const SAUCE = {
-    peanut:  { name: '花生碎', ms: 'Kacang',     color: '#c98d4a', pts: 6, w: 2.4, tab: 'main' },
-    chili:   { name: '辣椒醬', ms: 'Cili boh',   color: '#b8281e', pts: 3, w: 1.3, tab: 'main' },
-    santan:  { name: '椰漿',   ms: 'Santan',     color: '#f7f1e3', pts: 2, w: .45, tab: 'main' },
-    gula:    { name: '椰糖',   ms: 'Gula Melaka', color: '#7a3e1c', pts: 2, w: .7, tab: 'main' },
-    asam:    { name: '羅望子', ms: 'Asam jawa',  color: '#5a3420', pts: 2, w: .5, tab: 'main' },
-    serai:   { name: '香茅',   ms: 'Serai',      color: '#b9cf6a', pts: 0, w: .3, tab: 'main' },
-    ketchup: { name: '番茄醬', ms: 'Sos tomato', color: '#d6312a', troll: true, w: 1.2, tab: 'weird' },
-    mayo:    { name: '美乃滋', ms: 'Mayonis',    color: '#f8f0c8', troll: true, w: 1.2, tab: 'weird' },
+    peanut:  { color: '#c98d4a', pts: 6, w: 2.4, tab: 'main' },
+    chili:   { color: '#b8281e', pts: 3, w: 1.3, tab: 'main' },
+    santan:  { color: '#f7f1e3', pts: 2, w: .45, tab: 'main' },
+    gula:    { color: '#7a3e1c', pts: 2, w: .7, tab: 'main' },
+    asam:    { color: '#5a3420', pts: 2, w: .5, tab: 'main' },
+    serai:   { color: '#b9cf6a', pts: 0, w: .3, tab: 'main' },
+    ketchup: { color: '#d6312a', troll: true, w: 1.2, tab: 'weird' },
+    mayo:    { color: '#f8f0c8', troll: true, w: 1.2, tab: 'weird' },
   };
   const SIDES = {
-    cucumber: { name: '小黃瓜', ms: 'Timun',      pts: 2 },
-    onion:    { name: '紅洋蔥', ms: 'Bawang',     pts: 1.5 },
-    ketupat:  { name: '米糕',   ms: 'Nasi impit', pts: 1.5 },
+    cucumber: { pts: 2 },
+    onion:    { pts: 1.5 },
+    ketupat:  { pts: 1.5 },
   };
 
-  const ENDINGS = [
-    { id: 'legend',   name: '加影傳說',       ms: 'Sate Legenda',     desc: '香茅、薑黃、炭香、花生醬全部到位。加影來的老師傅吃了一口，默默把你的照片貼上牆。', quote: 'Wah, ini baru sate! 這個才叫沙爹啦！' },
-    { id: 'star',     name: '夜市人氣王',     ms: 'Raja Pasar Malam', desc: '隊伍排到馬路對面，連隔壁賣 cendol 的阿姨都來買。', quote: 'Boss, tambah 20 cucuk! 老闆，再來 20 支！' },
-    { id: 'mutton',   name: '羊肉老饕',       ms: 'Pakar Kambing',    desc: '羊肉外焦內嫩、完全沒有羶味，老饕們點頭如搗蒜。', quote: '這個羊肉可以打包回去給阿嬤嗎？' },
-    { id: 'home',     name: '媽媽的味道',     ms: 'Rasa Mak',         desc: '不算完美，但很有家的感覺，像開齋節時家裡烤的那一盤。', quote: 'Sedap juga lah. 還不錯吃啦。' },
-    { id: 'okay',     name: '還可以啦',       ms: 'Boleh lah',        desc: '能吃，不過大家禮貌性地多點了幾杯 teh ais。', quote: 'Hmm… boleh lah, boleh lah.' },
-    { id: 'disaster', name: '災難現場',       ms: 'Bencana',          desc: '客人看了一眼，轉身去點 roti bakar。', quote: '老闆，我改點吐司就好…' },
-    { id: 'durian',   name: '榴槤沙爹',       ms: 'Sate Durian',      desc: '整條街都聞到了。一半的人逃跑，另一半在排隊。', quote: '這是…什麼新口味？！' },
-    { id: 'kopi',     name: '咖啡沙爹',       ms: 'Sate Kopi',        desc: 'Kopitiam 限定創意料理，烤肉吃起來像早餐那杯 kopi O。', quote: '老闆，你是不是把早餐跟晚餐搞混了？' },
-    { id: 'fire',     name: '竹籤大火',       ms: 'Lidi Terbakar',    desc: '竹籤沒泡水，烤到一半整排燒起來。消防隊叔叔順便買了十支。', quote: 'Api! Api! 著火啦！' },
-    { id: 'charcoal', name: '黑炭串',         ms: 'Sate Arang',       desc: '肉跟炭已經分不出來了，可以直接丟回爐子當燃料。', quote: '這是…炭還是肉？' },
-    { id: 'raw',      name: '半生不熟',       ms: 'Separuh Masak',    desc: '裡面還是粉紅色的。客人默默放下竹籤。', quote: '老闆，這個…還沒好吧？' },
-    { id: 'sour',     name: '三天酸肉',       ms: 'Daging Masam',     desc: '醃了整整三天，肉都醃到發酸了。', quote: '怎麼有一股…酸酸的味道？' },
-    { id: 'plain',    name: '白肉串',         ms: 'Sate Kosong',      desc: '醃料裡一樣香料都沒有，吃起來就是烤白肉。', quote: '香茅呢？薑黃呢？靈魂呢？' },
-    { id: 'nosauce',  name: '沒有花生的花生醬', ms: 'Tiada Kacang',   desc: '沙爹沒有花生醬，就像 nasi lemak 沒有 sambal。', quote: '醬呢？我的花生醬呢？' },
-    { id: 'western',  name: '洋派沙爹',       ms: 'Sate Mat Salleh',  desc: '加了番茄醬和美乃滋的花生醬。外國遊客很喜歡，本地人沉默了。', quote: 'Interesting… very interesting.' },
-    { id: 'sweet',    name: '甜到蛀牙',       ms: 'Manis Gila',       desc: '糖下太多，吃完要去看牙醫。', quote: 'Manis gila! 甜死了！' },
-    { id: 'spicy',    name: '辣到噴火',       ms: 'Pedas Berapi',     desc: '辣椒醬加太多，客人一直灌冰美祿。', quote: 'Air! Air! Milo ais satu!' },
-  ];
+  const ENDINGS = ['legend', 'star', 'mutton', 'home', 'okay', 'disaster', 'durian', 'kopi', 'fire', 'charcoal', 'raw', 'sour', 'plain', 'nosauce', 'western', 'sweet', 'spicy'];
 
   // ================= 音效（WebAudio 合成，免音檔） =================
   const Sfx = {
@@ -223,7 +206,7 @@
   }
 
   function tabsHTML(tabs, cur) {
-    return `<div class="tabs">${tabs.map(([id, n, ms]) => `<button class="tab${id === cur ? ' on' : ''}" data-act="tab" data-id="${id}">${n} <small>${ms}</small></button>`).join('')}</div>`;
+    return `<div class="tabs">${tabs.map(([id, key]) => `<button class="tab${id === cur ? ' on' : ''}" data-act="tab" data-id="${id}">${T(key)}</button>`).join('')}</div>`;
   }
   function itemsHTML(list, opts) {
     opts = opts || {};
@@ -232,15 +215,14 @@
       const sel = opts.sel === id || (opts.toggle && n);
       return `<button class="item${sel ? ' sel' : ''}${d.troll ? ' troll' : ''}" data-act="${opts.act || 'add'}" data-id="${id}">
         <svg viewBox="0 0 60 60">${ICON[opts.iconPrefix ? opts.iconPrefix + id : id]}</svg>
-        <span>${d.name}</span><small>${d.ms}</small>${n && !opts.toggle ? `<i class="cnt">${n}</i>` : ''}</button>`;
+        <span>${I18N.name(id)}</span>${I18N.sub(id) ? `<small>${I18N.sub(id)}</small>` : ''}${n && !opts.toggle ? `<i class="cnt">${n}</i>` : ''}</button>`;
     }).join('')}</div>`;
   }
 
   // ================= 步驟 1：打醃料 =================
   const JAR_BOTTOM = 352;
   const Step1 = {
-    title: '打醃料', ms: 'Bancuh Perapan',
-    hint: '點食材丟進果汁機，再<b>按住「打碎」</b>。經典沙爹少不了香茅和薑黃！',
+    titleKey: 'step1', hintKey: 'hint1',
     scene() {
       layer.innerHTML = `
         <ellipse cx="200" cy="422" rx="96" ry="13" fill="#5a3010" opacity=".18"/>
@@ -288,12 +270,12 @@
       paste.setAttribute('fill', pc);
     },
     tray() {
-      const tabs = [['spice', '香料', 'Rempah'], ['season', '調味', 'Perasa'], ['weird', '怪東西', 'Pelik']];
+      const tabs = [['spice', 'tabSpice'], ['season', 'tabSeason'], ['weird', 'tabWeird']];
       const list = Object.entries(MARINADE).filter(([, m]) => m.tab === S.tab1);
       return tabsHTML(tabs, S.tab1) + itemsHTML(list, { counts: S.marinade }) +
         `<div class="actions">
-          <button class="btn" data-act="reset">倒掉</button>
-          <button class="btn red hold" data-hold="blend"><span class="fill" id="holdFill" style="width:${S.blend}%"></span><span class="lbl">按住打碎 <small>Kisar</small></span></button>
+          <button class="btn" data-act="reset">${T('dump')}</button>
+          <button class="btn red hold" data-hold="blend"><span class="fill" id="holdFill" style="width:${S.blend}%"></span><span class="lbl">${T('blend')}</span></button>
         </div>`;
     },
     onAct(act, id) {
@@ -303,19 +285,19 @@
       }
       if (act === 'add') {
         const n = (S.marinade[id] || 0) + 1;
-        if (n > 6) { toast('這個已經放很多了！'); return; }
+        if (n > 6) { toast(T('tooMuch')); return; }
         S.marinade[id] = n;
         const k = S.chunks.length;
         S.chunks.push({ id, x: f(rand(160, 240)), y: f(JAR_BOTTOM - 14 - Math.floor(k / 5) * 13 - rand(0, 6)), r: f(rand(-40, 40)), isNew: true });
         if (S.blend > 0) S.blend = Math.max(0, S.blend * (S.chunks.length - 1) / S.chunks.length - 8);
         Sfx.pop();
-        if (MARINADE[id].troll) popText('呃…確定？', 200, 180, 'bad');
+        if (MARINADE[id].troll) popText(T('sure'), 200, 180, 'bad');
         this.draw(); renderTray();
       }
     },
     onHoldStart(h) {
       if (h !== 'blend') return;
-      if (!S.chunks.length) { toast('先放一些食材進去！'); return; }
+      if (!S.chunks.length) { toast(T('addFirst')); return; }
       Sfx.startBlend(); $('#blender').classList.add('shake');
     },
     onHold(h, dt) {
@@ -323,7 +305,7 @@
       const before = S.blend;
       S.blend = Math.min(100, S.blend + dt * 32);
       const fill = $('#holdFill'); if (fill) fill.style.width = S.blend + '%';
-      if (before < 100 && S.blend >= 100) { Sfx.ding(); popText('滑順！', 200, 170, 'good'); }
+      if (before < 100 && S.blend >= 100) { Sfx.ding(); popText(T('smooth'), 200, 170, 'good'); }
       updateNext();
     },
     onHoldEnd() { Sfx.stopBlend(); const b = $('#blender'); if (b) b.classList.remove('shake'); },
@@ -341,8 +323,7 @@
     return arr;
   }
   const Step2 = {
-    title: '醃肉', ms: 'Perap Daging',
-    hint: '選一種肉，<b>點碗抓一抓</b>讓醬料入味，再決定要醃多久。',
+    titleKey: 'step2', hintKey: 'hint2',
     scene() {
       const pc = pasteColor();
       const absorbed = Math.min(1, S.massage / 6);
@@ -352,17 +333,17 @@
       if (S.meat) {
         S.layout.forEach((p) => { s += Art.piece(p.x, p.y, p.w, p.h, col, p.r, {}); });
       } else {
-        s += `<text x="200" y="314" text-anchor="middle" font-size="17" fill="#fff" stroke="#8a5530" stroke-width="3" paint-order="stroke" font-weight="700">↓ 先在下面選一種肉</text>`;
+        s += `<text x="200" y="314" text-anchor="middle" font-size="17" fill="#fff" stroke="#8a5530" stroke-width="3" paint-order="stroke" font-weight="700">${T('chooseMeat')}</text>`;
       }
       s += '</g>';
       layer.innerHTML = s;
     },
     tray() {
-      const tabs = [['meat', '選肉', 'Daging'], ['time', '醃多久', 'Masa']];
+      const tabs = [['meat', 'tabMeat'], ['time', 'tabTime']];
       const list = S.tab2 === 'meat' ? Object.entries(MEATS) : Object.entries(TIMES);
       const sel = S.tab2 === 'meat' ? S.meat : S.marTime;
       return tabsHTML(tabs, S.tab2) + itemsHTML(list, { sel, act: S.tab2 === 'meat' ? 'meat' : 'time', cols3: S.tab2 === 'meat' }) +
-        `<div class="actions"><button class="btn big" data-act="massage"><svg viewBox="0 0 60 60"><path d="M18 50V26q0-4 4-4t4 4v8-14q0-4 4-4t4 4v14-10q0-4 4-4t4 4v12-6q0-4 4-4t4 4v14q0 14-14 16H32q-10 0-14-10Z" fill="#f6d2b4" stroke="#b07a52" stroke-width="2"/></svg>抓一抓 <small>Gaul</small>&nbsp;<b>${Math.min(S.massage, 6)}/6</b></button></div>`;
+        `<div class="actions"><button class="btn big" data-act="massage"><svg viewBox="0 0 60 60"><path d="M18 50V26q0-4 4-4t4 4v8-14q0-4 4-4t4 4v14-10q0-4 4-4t4 4v12-6q0-4 4-4t4 4v14q0 14-14 16H32q-10 0-14-10Z" fill="#f6d2b4" stroke="#b07a52" stroke-width="2"/></svg>${T('massage')}&nbsp;<b>${Math.min(S.massage, 6)}/6</b></button></div>`;
     },
     onAct(act, id) {
       if (act === 'tab') { S.tab2 = id; renderTray(); return; }
@@ -372,27 +353,27 @@
         this.scene(); renderTray(); return;
       }
       if (act === 'time') {
-        if (!S.meat) { toast('先選肉！'); S.tab2 = 'meat'; renderTray(); return; }
+        if (!S.meat) { toast(T('pickMeat')); S.tab2 = 'meat'; renderTray(); return; }
         S.marTime = id; Sfx.tick(); this.clockPop(id); this.scene(); renderTray(); return;
       }
       if (act === 'massage') this.massage();
     },
     onHit(h) { if (h === 'bowl') this.massage(); },
     massage() {
-      if (!S.meat) { toast('先選一種肉！'); return; }
+      if (!S.meat) { toast(T('pickMeat')); return; }
       S.massage = Math.min(10, S.massage + 1);
       S.layout.forEach((p) => { p.x = f(clamp(p.x + rand(-18, 18), 115, 285)); p.y = f(clamp(p.y + rand(-12, 12), 266, 346)); p.r = f(p.r + rand(-30, 30)); });
       Sfx.squish();
       this.scene();
       $('#bowl').classList.add('squish');
-      if (S.massage === 6) popText('入味了！', 200, 220, 'good');
+      if (S.massage === 6) popText(T('absorbed'), 200, 220, 'good');
       renderTray();
     },
     clockPop(id) {
       $$('.clock-pop', hud).forEach((e) => e.remove());
       const d = document.createElement('div');
       d.className = 'clock-pop';
-      d.innerHTML = `<svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="25" fill="#fffaf0" stroke="#e4573a" stroke-width="4"/><path class="hand" d="M30 30V12" stroke="#3a2a1a" stroke-width="3.5" stroke-linecap="round"/><circle cx="30" cy="30" r="3" fill="#e4573a"/></svg><b>醃 ${TIMES[id].name}…</b>`;
+      d.innerHTML = `<svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="25" fill="#fffaf0" stroke="#e4573a" stroke-width="4"/><path class="hand" d="M30 30V12" stroke="#3a2a1a" stroke-width="3.5" stroke-linecap="round"/><circle cx="30" cy="30" r="3" fill="#e4573a"/></svg><b>${T('marinating', { t: I18N.name(id) })}</b>`;
       hud.appendChild(d);
       setTimeout(() => d.remove(), 1500);
     },
@@ -403,8 +384,7 @@
   // ================= 步驟 3：串肉 =================
   const SKEWERS = 5, PER = 3;
   const Step3 = {
-    title: '串肉', ms: 'Cucuk Sate',
-    hint: '竹籤要<b>先泡水</b>，烤的時候才不會燒起來。指針走到綠色區按「串！」',
+    titleKey: 'step3', hintKey: 'hint3',
     enter() { S.cur = []; S.skewers = []; S.meterT = 0; },
     scene() {
       const col = S.rawColor;
@@ -437,22 +417,22 @@
           s += `<rect x="176" y="${f(y - 20)}" width="48" height="40" rx="12" fill="none" stroke="#fff" stroke-width="2.5" stroke-dasharray="5 5" opacity=".9"/>`;
         }
       } else {
-        s += `<text x="200" y="300" text-anchor="middle" font-size="22" font-weight="700" fill="#c23b26">全部串好了！</text>`;
+        s += `<text x="200" y="300" text-anchor="middle" font-size="22" font-weight="700" fill="#c23b26">${T('allDone')}</text>`;
       }
       layer.innerHTML = s;
     },
     tray() {
       const done = S.skewers.length, used = done * PER + S.cur.length;
       return `<div class="meter"><div class="zone"></div><div class="perfect"></div><div class="ptr" id="ptr"></div></div>
-        <div class="progress-txt">第 ${Math.min(done + 1, SKEWERS)} / ${SKEWERS} 串 · 這串 ${S.cur.length}/${PER} 塊</div>
+        <div class="progress-txt">${T('skewerProgress', { n: Math.min(done + 1, SKEWERS), k: S.cur.length })}</div>
         <div class="actions">
-          <button class="btn" data-act="soak" ${S.soaked || used > 0 ? 'disabled' : ''}><svg viewBox="0 0 60 60">${ICON.soak}</svg>${S.soaked ? '泡好了' : '泡竹籤'}</button>
-          <button class="btn red big" data-act="thread" ${done >= SKEWERS ? 'disabled' : ''}>串！<small>Cucuk!</small></button>
+          <button class="btn" data-act="soak" ${S.soaked || used > 0 ? 'disabled' : ''}><svg viewBox="0 0 60 60">${ICON.soak}</svg>${T(S.soaked ? 'soaked' : 'soak')}</button>
+          <button class="btn red big" data-act="thread" ${done >= SKEWERS ? 'disabled' : ''}>${T('thread')}</button>
         </div>`;
     },
     onAct(act) {
       if (act === 'soak') {
-        S.soaked = true; Sfx.splash(); popText('泡水中…', 322, 300, 'good'); this.scene(); renderTray(); return;
+        S.soaked = true; Sfx.splash(); popText(T('soaking'), 322, 300, 'good'); this.scene(); renderTray(); return;
       }
       if (act === 'thread') {
         if (S.skewers.length >= SKEWERS) return;
@@ -460,10 +440,10 @@
         const q = clamp(1 - Math.abs(p - 0.5) * 2.4, 0, 1);
         S.cur.push({ q, off: f((1 - q) * rand(-12, 12)), rot: f((1 - q) * rand(-38, 38)) });
         const y = 424 - 1.3 * (122 - (S.cur.length - 1) * 34);
-        if (q > 0.85) { popText('完美！', 250, y, 'good'); Sfx.ding(); } else if (q > 0.5) { popText('不錯', 250, y, ''); Sfx.pop(); } else { popText('歪了…', 250, y, 'bad'); Sfx.bad(); }
+        if (q > 0.85) { popText(T('perfect'), 250, y, 'good'); Sfx.ding(); } else if (q > 0.5) { popText(T('nice'), 250, y, ''); Sfx.pop(); } else { popText(T('crooked'), 250, y, 'bad'); Sfx.bad(); }
         if (S.cur.length === PER) {
           S.skewers.push(S.cur); S.cur = [];
-          if (S.skewers.length === SKEWERS) toast('五串都好了，可以去烤了！');
+          if (S.skewers.length === SKEWERS) toast(T('allSkewered'));
         }
         this.scene(); renderTray();
       }
@@ -480,9 +460,8 @@
   // ================= 步驟 4：炭烤 =================
   const GX = [62, 112, 162, 212, 262], PY = [212, 246, 280];
   const Step4 = {
-    title: '炭烤', ms: 'Bakar',
-    hint: '<b>點肉串翻面</b>。肉串下面的小條是背面熟度，綠色最剛好。扇火會變旺，刷油更香！',
-    nextLabel: '起爐 ▶',
+    titleKey: 'step4', hintKey: 'hint4',
+    nextKey: 'grillDone',
     enter() {
       S.grill = {
         heat: 35, time: 0, oilCd: 0, oiled: 0, smokeT: 0,
@@ -528,16 +507,16 @@
       });
       layer.innerHTML = s;
       hud.innerHTML = `<div class="hud-card" style="left:10px;top:10px">⏱ <span id="gTime">0:00</span></div>
-        <div class="hud-card" style="right:10px;top:10px">🔥 火力 <div class="hud-bar"><div class="fill heat-fill" id="heatFill"></div></div></div>`;
+        <div class="hud-card" style="right:10px;top:10px">🔥 ${T('heat')} <div class="hud-bar"><div class="fill heat-fill" id="heatFill"></div></div></div>`;
       this.update();
     },
     tray() {
       return `<div class="actions">
-          <button class="btn big" data-act="fan" id="btnFan"><svg viewBox="0 0 60 60">${ICON.fan}</svg>扇火 <small>Kipas</small></button>
-          <button class="btn big" data-act="oil" id="btnOil"><svg viewBox="0 0 60 60">${ICON.brush}</svg>刷油 <small>Sapu</small></button>
+          <button class="btn big" data-act="fan" id="btnFan"><svg viewBox="0 0 60 60">${ICON.fan}</svg>${T('fan')}</button>
+          <button class="btn big" data-act="oil" id="btnOil"><svg viewBox="0 0 60 60">${ICON.brush}</svg>${T('oil')}</button>
         </div>
         <div class="actions">
-          <button class="btn big" data-act="flipAll"><svg viewBox="0 0 60 60">${ICON.flip}</svg>全部翻面 <small>Terbalik</small></button>
+          <button class="btn big" data-act="flipAll"><svg viewBox="0 0 60 60">${ICON.flip}</svg>${T('flipAll')}</button>
         </div>`;
     },
     onAct(act) {
@@ -550,7 +529,7 @@
         if (g.oilCd > 0) return;
         g.oilCd = 1.2; g.oiled++; g.heat = Math.min(100, g.heat + 8);
         g.sk.forEach((sk) => { sk.oil = Math.min(4, sk.oil + 1); });
-        Sfx.flare(); popText('滋～', 200, 190, 'good');
+        Sfx.flare(); popText(T('sizzle'), 200, 190, 'good');
         for (let i = 0; i < 12; i++) this.ember();
       } else if (act === 'flipAll') {
         g.sk.forEach((sk, i) => this.flip(i, true)); Sfx.tick();
@@ -622,8 +601,7 @@
 
   // ================= 步驟 5：花生醬 =================
   const Step5 = {
-    title: '煮花生醬', ms: 'Kuah Kacang',
-    hint: '把材料丟進鍋裡，<b>按住「小火慢煮」</b>，讓熬煮條停在綠色區。',
+    titleKey: 'step5', hintKey: 'hint5',
     scene() {
       layer.innerHTML = `
         <g id="flames" opacity="0">
@@ -638,7 +616,7 @@
         <g id="sChunks"></g>
         <g id="bubbles"></g>
         <g id="spatula"><path d="M262 196L222 300" stroke="#b07a44" stroke-width="9" stroke-linecap="round"/><path d="M212 290l22 8-6 22-24-6Z" fill="#c48a52"/></g>`;
-      hud.innerHTML = `<div class="hud-card" style="left:50%;top:10px;transform:translateX(-50%)">🥜 熬煮程度
+      hud.innerHTML = `<div class="hud-card" style="left:50%;top:10px;transform:translateX(-50%)">🥜 ${T('simmerLvl')}
         <div class="hud-bar"><div class="zone" style="left:40%;width:33.3%"></div><div class="fill sim-fill" id="simFill"></div></div></div>`;
       this.draw();
     },
@@ -665,12 +643,12 @@
       }
     },
     tray() {
-      const tabs = [['main', '材料', 'Bahan'], ['weird', '怪東西', 'Pelik']];
+      const tabs = [['main', 'tabMain'], ['weird', 'tabWeird']];
       const list = Object.entries(SAUCE).filter(([, d]) => d.tab === S.tab5);
       return tabsHTML(tabs, S.tab5) + itemsHTML(list, { counts: S.sauce }) +
         `<div class="actions">
-          <button class="btn" data-act="reset">倒掉</button>
-          <button class="btn red hold" data-hold="simmer"><span class="fill" id="holdFill" style="width:${clamp(S.simmer / 150 * 100, 0, 100)}%"></span><span class="lbl">按住小火慢煮 <small>Masak</small></span></button>
+          <button class="btn" data-act="reset">${T('dump')}</button>
+          <button class="btn red hold" data-hold="simmer"><span class="fill" id="holdFill" style="width:${clamp(S.simmer / 150 * 100, 0, 100)}%"></span><span class="lbl">${T('simmer')}</span></button>
         </div>`;
     },
     onAct(act, id) {
@@ -678,27 +656,27 @@
       if (act === 'reset') { S.sauce = {}; S.sauceChunks = []; S.simmer = 0; Sfx.splash(); this.draw(); renderTray(); return; }
       if (act === 'add') {
         const n = (S.sauce[id] || 0) + 1;
-        if (n > 6) { toast('鍋子快滿了！'); return; }
+        if (n > 6) { toast(T('wokFull')); return; }
         S.sauce[id] = n;
         const a = rand(0, Math.PI * 2), r = Math.sqrt(Math.random()) * 70;
         S.sauceChunks.push({ id, x: f(200 + Math.cos(a) * r), y: f(304 + Math.sin(a) * r * 0.6), r: f(rand(-40, 40)), isNew: true });
         if (S.simmer > 0) S.simmer = Math.max(0, S.simmer - 12);
         Sfx.pop();
-        if (SAUCE[id].troll) popText('這…不太對吧？', 200, 200, 'bad');
+        if (SAUCE[id].troll) popText(T('odd'), 200, 200, 'bad');
         this.draw(); renderTray();
       }
     },
     onHoldStart(h) {
       if (h !== 'simmer') return;
-      if (!sum(S.sauce)) { toast('鍋裡還是空的！'); return; }
+      if (!sum(S.sauce)) { toast(T('wokEmpty')); return; }
       $('#flames').setAttribute('opacity', '1'); $('#spatula').classList.add('stir');
     },
     onHold(h, dt) {
       if (h !== 'simmer' || !sum(S.sauce)) return;
       const before = S.simmer;
       S.simmer = Math.min(150, S.simmer + dt * 14);
-      if (before < 60 && S.simmer >= 60) { popText('香味出來了！', 200, 200, 'good'); Sfx.ding(); }
-      if (before < 125 && S.simmer >= 125) { popText('燒焦了！', 200, 200, 'bad'); Sfx.bad(); }
+      if (before < 60 && S.simmer >= 60) { popText(T('aroma'), 200, 200, 'good'); Sfx.ding(); }
+      if (before < 125 && S.simmer >= 125) { popText(T('burnt'), 200, 200, 'bad'); Sfx.bad(); }
       if (Math.random() < dt * 9) this.bubble();
       const fill = $('#holdFill'); if (fill) fill.style.width = clamp(S.simmer / 150 * 100, 0, 100) + '%';
       this.update();
@@ -754,13 +732,12 @@
     return s;
   }
   const Step6 = {
-    title: '擺盤', ms: 'Hidang',
-    hint: '配上小黃瓜、紅洋蔥和米糕，就可以端給客人了！',
-    nextLabel: '上菜！▶',
+    titleKey: 'step6', hintKey: 'hint6',
+    nextKey: 'serve',
     scene() { layer.innerHTML = plateSVG(); },
     tray() {
       return itemsHTML(Object.entries(SIDES), { counts: S.sides, toggle: true, cols3: true, act: 'side' }) +
-        `<div class="progress-txt">點一下加上去，再點一下拿掉</div>`;
+        `<div class="progress-txt">${T('sidesNote')}</div>`;
     },
     onAct(act, id) {
       if (act === 'side') { S.sides[id] = S.sides[id] ? 0 : 1; Sfx.pop(); this.scene(); renderTray(); }
@@ -777,19 +754,19 @@
     holding = null;
     S.step = i; step = STEPS[i];
     hud.innerHTML = ''; fx.innerHTML = ''; layer.innerHTML = '';
-    $('#stepTitle').innerHTML = `${NUMS[i]} ${step.title} <small>${step.ms}</small>`;
+    $('#stepTitle').textContent = `${NUMS[i]} ${T(step.titleKey)}`;
     $('#dots').innerHTML = STEPS.map((_, k) => `<i class="${k === i ? 'on' : k < i ? 'done' : ''}"></i>`).join('');
     if (step.enter) step.enter();
     step.scene();
     renderTray();
     updateNext();
   }
-  function renderTray() { trayEl.innerHTML = step.tray() + `<div class="hint">${step.hint}</div>`; }
+  function renderTray() { trayEl.innerHTML = step.tray() + `<div class="hint">${T(step.hintKey)}</div>`; }
   function updateNext() {
     const ok = step.canNext();
     nextBtn.disabled = !ok;
     nextBtn.classList.toggle('ready', ok);
-    nextBtn.innerHTML = step.nextLabel || '下一步 ▶';
+    nextBtn.textContent = T(step.nextKey || 'next');
   }
 
   function startGame() { resetState(); show('game'); goStep(0); }
@@ -882,24 +859,32 @@
     if (step && step.leave) step.leave();
     const r = computeScore();
     const id = pickEnding(r);
-    const idx = ENDINGS.findIndex((e) => e.id === id), e = ENDINGS[idx];
+    const idx = ENDINGS.indexOf(id);
     const isNew = saveEnding(id);
+    lastResult = { r, id, idx, isNew };
     step = null;
 
     $('#resLayer').innerHTML = plateSVG();
-    $('#resNo').textContent = `結局 #${String(idx + 1).padStart(2, '0')}`;
-    $('#resName').innerHTML = `${e.name}<small>${e.ms}</small>`;
+    renderResult();
+    show('result');
+    $('#result').scrollTop = 0;
+    if (r.total >= 55 && !['durian', 'kopi', 'fire', 'charcoal', 'raw', 'sour', 'plain', 'nosauce'].includes(id)) Sfx.ding(); else Sfx.bad();
+  }
+
+  let lastResult = null;
+  function renderResult() {
+    if (!lastResult) return;
+    const { r, id, idx, isNew } = lastResult, e = I18N.ending(id);
+    $('#resNo').textContent = T('endingNo', { n: String(idx + 1).padStart(2, '0') });
+    $('#resName').innerHTML = I18N.lang === 'ms' ? e.name : `${e.name}<small>${I18N.ENDINGS[id].ms.name}</small>`;
     $('#resDesc').textContent = e.desc;
-    $('#resQuote').textContent = `客人：「${e.quote}」`;
+    $('#resQuote').textContent = T('customer', { q: e.quote });
     $('#resScore').textContent = r.total;
     const stars = Math.round(clamp(r.total / 20, 0, 5));
     $('#resStars').textContent = '★'.repeat(stars) + '☆'.repeat(5 - stars);
     $('#newBadge').classList.toggle('hidden', !isNew);
-    const rows = [['醃料', r.parts.marinade, 25], ['醃肉', r.parts.meat, 10], ['串肉', r.parts.skewer, 15], ['炭烤', r.parts.grill, 30], ['花生醬', r.parts.sauce, 15], ['配菜', r.parts.side, 5]];
-    $('#breakdown').innerHTML = rows.map(([n, v, max]) => `<div class="bd-row"><span>${n}</span><span class="bd-bar"><i style="width:${clamp(v / max * 100, 0, 100)}%"></i></span><span>${Math.round(v)}/${max}</span></div>`).join('');
-    show('result');
-    $('#result').scrollTop = 0;
-    if (r.total >= 55 && !['durian', 'kopi', 'fire', 'charcoal', 'raw', 'sour', 'plain', 'nosauce'].includes(id)) Sfx.ding(); else Sfx.bad();
+    const rows = [['bdPaste', r.parts.marinade, 25], ['bdMeat', r.parts.meat, 10], ['bdSkewer', r.parts.skewer, 15], ['bdGrill', r.parts.grill, 30], ['bdSauce', r.parts.sauce, 15], ['bdSides', r.parts.side, 5]];
+    $('#breakdown').innerHTML = rows.map(([k, v, max]) => `<div class="bd-row"><span>${T(k)}</span><span class="bd-bar"><i style="width:${clamp(v / max * 100, 0, 100)}%"></i></span><span>${Math.round(v)}/${max}</span></div>`).join('');
   }
 
   // ================= 圖鑑 =================
@@ -911,11 +896,12 @@
   function openEndings() {
     const got = loadEndings();
     $('#modalCount').textContent = `${got.length} / ${ENDINGS.length}`;
-    $('#endGrid').innerHTML = ENDINGS.map((e, i) => {
-      const no = `#${String(i + 1).padStart(2, '0')}`;
-      return got.includes(e.id)
-        ? `<div class="end-card"><span class="no">${no}</span><b>${e.name}</b><em>${e.ms}</em><div>${e.desc}</div></div>`
-        : `<div class="end-card locked"><span class="no">${no}</span><b>？？？</b><em>尚未解鎖</em><div>再多試幾種做法吧。</div></div>`;
+    $('#endGrid').innerHTML = ENDINGS.map((id, i) => {
+      const no = `#${String(i + 1).padStart(2, '0')}`, e = I18N.ending(id);
+      const sub = I18N.lang === 'ms' ? '' : `<em>${I18N.ENDINGS[id].ms.name}</em>`;
+      return got.includes(id)
+        ? `<div class="end-card"><span class="no">${no}</span><b>${e.name}</b>${sub}<div>${e.desc}</div></div>`
+        : `<div class="end-card locked"><span class="no">${no}</span><b>？？？</b><em>${T('locked')}</em><div>${T('lockedDesc')}</div></div>`;
     }).join('');
     $('#modal').classList.remove('hidden');
   }
@@ -933,6 +919,23 @@
     s += `<g transform="translate(282 30) scale(.95)">${ICON.ketupat}</g><g transform="translate(312 50) scale(.7)">${ICON.cucumber}</g></svg>`;
     $('#modeArt').innerHTML = s;
   }
+
+  // ================= 語言 =================
+  function applyLang() {
+    document.documentElement.lang = I18N.LANGS[I18N.lang].html;
+    document.title = T('docTitle');
+    $$('[data-i18n]').forEach((el) => { el.innerHTML = T(el.dataset.i18n); });
+    $$('[data-i18n-aria]').forEach((el) => el.setAttribute('aria-label', T(el.dataset.i18nAria)));
+    $$('[data-i18n-alt]').forEach((el) => el.setAttribute('alt', T(el.dataset.i18nAlt)));
+    $$('.lang-btn').forEach((b) => b.classList.toggle('on', b.dataset.lang === I18N.lang));
+    if (step) {
+      $('#stepTitle').textContent = `${NUMS[S.step]} ${T(step.titleKey)}`;
+      step.scene(); renderTray(); updateNext();
+    }
+    if ($('#result').classList.contains('active')) renderResult();
+    if (!$('#modal').classList.contains('hidden')) openEndings();
+  }
+  $$('.lang-btn').forEach((b) => b.addEventListener('click', () => { I18N.set(b.dataset.lang); Sfx.pop(); applyLang(); }));
 
   // ================= 事件 =================
   document.addEventListener('pointerdown', () => Sfx.init(), { passive: true });
@@ -1000,13 +1003,14 @@
   }
 
   resetState();
+  applyLang();
   drawModeArt();
   refreshEndingsBar();
   requestAnimationFrame(loop);
 
   // 給測試用
   window.__satay = {
-    S, goStep, finish, computeScore, pickEnding,
+    S, goStep, finish, computeScore, pickEnding, applyLang,
     // 測試用：手動推進時間（背景分頁 rAF 會暫停）
     advance(sec, hold) {
       if (hold && step.onHoldStart) { holding = hold; step.onHoldStart(hold); }

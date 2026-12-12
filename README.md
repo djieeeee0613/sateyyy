@@ -18,6 +18,7 @@
 ```
 index.html             入口
 css/style.css          樣式
+js/i18n.js             三語字典（繁中 / English / Bahasa Melayu），改翻譯改這裡
 js/art.js              SVG 圖示與場景元件
 js/game.js             遊戲流程、計分、結局
 assets/bg-shophouse.svg 首頁：kopitiam 店屋外觀
@@ -48,4 +49,4 @@ git push -u origin main
 接著到 GitHub repo：**Settings → Pages → Build and deployment**，Source 選 **Deploy from a branch**，Branch 選 **main / (root)**，按 Save。
 等一兩分鐘就會出現在 `https://<你的帳號>.github.io/<repo 名稱>/`。
 
-> 更新程式後，記得把 `index.html` 裡的 `?v=8` 數字加一，玩家的瀏覽器才不會吃到舊的快取。
+> 更新程式後，記得把 `index.html` 裡的 `?v=` 數字加一，玩家的瀏覽器才不會吃到舊的快取。
