@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <title>沙爹檔 Satay Kopitiam</title>
+  <meta name="description" content="在馬來西亞 kopitiam 開一間沙爹檔：打醃料、串肉、炭烤、煮花生醬，收集 17 種結局。">
+  <meta name="theme-color" content="#2f6b54">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M30 62V8l2-6 2 6v54z' fill='%23e3c48c'/%3E%3Crect x='19' y='12' width='26' height='14' rx='6' fill='%23d68a2c'/%3E%3Crect x='19' y='28' width='26' height='14' rx='6' fill='%23c77a28'/%3E%3Crect x='19' y='44' width='26' height='12' rx='6' fill='%23d68a2c'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css?v=8">
+</head>
+<body>
+<div id="app">
+
+  <!-- 首頁 -->
+  <section id="title" class="screen active">
+    <div class="hero">
+      <img src="assets/bg-shophouse.svg" alt="綠色南洋店屋 kopitiam 門口，前面有沙爹推車">
+    </div>
+    <div class="title-block">
+      <h1>Satay! <span>沙爹檔</span></h1>
+      <p>在老 kopitiam 門口開一檔沙爹：香茅薑黃打醃料、竹籤串肉、炭火慢烤、熬一鍋花生醬。客人會怎麼說？</p>
+    </div>
+    <div class="mode-card">
+      <div class="mode-art" id="modeArt"></div>
+      <div class="ribbon"><span>Kopitiam 模式</span></div>
+      <p class="mode-desc">打醃料 → 醃肉 → 串肉 → 炭烤 → 花生醬 → 上菜</p>
+      <button class="btn-primary" id="btnStart">開檔 <small>Buka Gerai</small> ▶</button>
+    </div>
+    <div class="endings-bar">
+      <span class="eb-icon">📖</span>
+      <span class="eb-label">結局圖鑑</span>
+      <span class="eb-track"><i id="ebFill"></i></span>
+      <span class="eb-num" id="ebNum">0 / 17</span>
+      <button class="eb-open" id="btnEndings">打開 ›</button>
+    </div>
+    <p class="footer-note">Selamat menjamu selera · 慢慢吃</p>
+  </section>
+
+  <!-- 遊戲 -->
+  <section id="game" class="screen">
+    <header class="topbar">
+      <div>
+        <h2 class="step-title" id="stepTitle"></h2>
+        <div class="dots" id="dots"></div>
+      </div>
+      <div class="tb-btns">
+        <button class="icon-btn" id="btnSound" aria-label="音效開關">🔊</button>
+        <button class="icon-btn" id="btnHome" aria-label="回首頁">⌂</button>
+      </div>
+    </header>
+    <div class="stage" id="stage">
+      <svg id="scene" viewBox="0 0 400 440" preserveAspectRatio="xMidYMax slice">
+        <defs>
+          <clipPath id="jarClip"><path d="M138 196L262 196L250 352L150 352Z"/></clipPath>
+          <radialGradient id="coalGlow" cx=".5" cy=".5" r=".6">
+            <stop offset="0" stop-color="#ffcf5a"/>
+            <stop offset=".55" stop-color="#ff6a1f" stop-opacity=".8"/>
+            <stop offset="1" stop-color="#c8321a" stop-opacity="0"/>
+          </radialGradient>
+          <linearGradient id="doneGrad" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#f3b6a8"/>
+            <stop offset=".37" stop-color="#f2d27a"/>
+            <stop offset=".55" stop-color="#5fc069"/>
+            <stop offset=".77" stop-color="#5fc069"/>
+            <stop offset=".85" stop-color="#e0802e"/>
+            <stop offset="1" stop-color="#2a1a12"/>
+          </linearGradient>
+          <radialGradient id="wokG" cx=".45" cy=".4" r=".7">
+            <stop offset="0" stop-color="#5a5a5e"/>
+            <stop offset="1" stop-color="#2a2a2d"/>
+          </radialGradient>
+        </defs>
+        <image href="assets/bg-kopitiam.svg" x="0" y="0" width="400" height="440"/>
+        <g id="layer"></g>
+        <g id="fx"></g>
+      </svg>
+      <div class="hud" id="hud"></div>
+      <button class="next" id="btnNext">下一步 ▶</button>
+    </div>
+    <div class="tray" id="tray"></div>
+  </section>
+
+  <!-- 結果 -->
+  <section id="result" class="screen">
+    <div class="res-hero">
+      <svg id="resScene" viewBox="0 60 400 380" preserveAspectRatio="xMidYMid slice">
+        <image href="assets/bg-kopitiam.svg" x="0" y="0" width="400" height="440"/>
+        <g id="resLayer"></g>
+      </svg>
+      <div class="new-badge hidden" id="newBadge">新結局！</div>
+    </div>
+    <div class="res-card">
+      <div class="res-ribbon" id="resNo">結局 #1</div>
+      <h2 id="resName"></h2>
+      <p class="res-desc" id="resDesc"></p>
+      <p class="res-quote" id="resQuote"></p>
+      <div class="res-score"><span class="num" id="resScore">0</span><span class="of">/ 100</span><span class="stars" id="resStars"></span></div>
+      <div class="breakdown" id="breakdown"></div>
+      <div class="res-btns">
+        <button class="btn-primary" id="btnAgain">再烤一盤 <small>Lagi!</small></button>
+        <button class="btn-ghost" id="btnResEndings">📖 結局圖鑑</button>
+        <button class="btn-ghost" id="btnResHome">⌂ 回首頁</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 結局圖鑑 -->
+  <div class="modal hidden" id="modal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>📖 結局圖鑑 <small id="modalCount"></small></h3>
+        <button class="icon-btn" id="btnCloseModal" aria-label="關閉">✕</button>
+      </div>
+      <div class="end-grid" id="endGrid"></div>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+</div>
+
+<script src="js/art.js?v=8"></script>
+<script src="js/game.js?v=8"></script>
+</body>
+</html>
