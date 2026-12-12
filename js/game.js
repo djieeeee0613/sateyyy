@@ -133,10 +133,13 @@
   }
 
   const sum = (o) => Object.values(o).reduce((a, b) => a + b, 0);
+  const PASTE_W = { salt: 0.2, oil: 0.3, turmeric: 4, gula: 0.4, soy: 0.5, shallot: 0.6, garlic: 0.5 };
+  // 目前值慢慢靠近目標值，讓液面和顏色平順變化
+  const ease = (cur, to, dt, speed) => cur + (to - cur) * Math.min(1, dt * speed);
   function pasteColor() {
     let tot = 0, rgb = [0, 0, 0];
     for (const [id, n] of Object.entries(S.marinade)) {
-      const w = { salt: 0.2, oil: 0.3, turmeric: 4, gula: 0.4, soy: 0.5, shallot: 0.6, garlic: 0.5 }[id] || 1;
+      const w = PASTE_W[id] || 1;
       const c = hex2rgb(MARINADE[id].color);
       rgb = rgb.map((v, i) => v + c[i] * w * n);
       tot += w * n;
@@ -245,29 +248,53 @@
           <rect x="132" y="182" width="136" height="16" rx="6" fill="#3a3a3a"/>
           <rect x="184" y="170" width="32" height="14" rx="4" fill="#2a2a2a"/>
         </g>`;
+      this.h = this.level(); this.col = this.blendedColor();
       this.draw();
     },
+    // 液面高度和顏色只看「已經打碎的量」，再加料不會讓醬變少
+    level() {
+      const vol = S.chunks.reduce((a, c) => a + (c.m || 0), 0);
+      return Math.min(140, 26 * Math.min(1, vol) + 6 * vol);
+    },
+    blendedColor() {
+      let tot = 0, rgb = [0, 0, 0];
+      S.chunks.forEach((c) => {
+        const w = (PASTE_W[c.id] || 1) * (c.m || 0), col = hex2rgb(MARINADE[c.id].color);
+        rgb = rgb.map((v, i) => v + col[i] * w); tot += w;
+      });
+      if (!tot) return null;
+      return '#' + rgb.map((v) => Math.round(v / tot).toString(16).padStart(2, '0')).join('');
+    },
     draw() {
-      const n = S.chunks.length;
-      $('#chunks').innerHTML = S.chunks.map((c) => {
-        const g = `<g transform="translate(${c.x} ${c.y}) rotate(${c.r}) scale(.55) translate(-30 -30)">${ICON[c.id]}</g>`;
+      $('#chunks').innerHTML = S.chunks.map((c, i) => {
+        const g = `<g id="ck${i}"><g transform="scale(.55) translate(-30 -30)">${ICON[c.id]}</g></g>`;
         const out = c.isNew ? `<g class="drop">${g}</g>` : g;
         c.isNew = false;
         return out;
       }).join('');
-      this.update(0);
-      void n;
+      this.update(0, 0);
     },
-    update(t) {
-      const chunks = $('#chunks'), paste = $('#paste');
-      if (!chunks) return;
-      chunks.setAttribute('opacity', f(1 - (S.blend / 100) * 0.97));
-      const pc = pasteColor();
-      if (!pc || S.blend <= 0) { paste.setAttribute('d', ''); return; }
-      const H = Math.min(140, 26 + S.chunks.length * 6) * (S.blend / 100);
-      const y0 = JAR_BOTTOM - H, w = holding === 'blend' ? 7 : 3, ph = Math.sin(t * 18) * w;
+    update(t, dt) {
+      const paste = $('#paste');
+      if (!paste) return;
+      const on = holding === 'blend' && S.chunks.length > 0;
+      this.h = ease(this.h || 0, this.level(), dt, 6);
+      const target = this.blendedColor();
+      if (target) this.col = this.col ? mix(this.col, target, Math.min(1, dt * 5)) : target;
+      const y0 = JAR_BOTTOM - this.h;
+      S.chunks.forEach((c, i) => {
+        const el = $('#ck' + i);
+        if (!el) return;
+        const m = c.m || 0, swirl = on ? 1 - m : 0;
+        const x = c.x + Math.sin(t * 11 + i * 1.7) * 26 * swirl;
+        const y = c.y + m * 14 + Math.cos(t * 14 + i) * 9 * swirl;
+        el.setAttribute('transform', `translate(${f(x)} ${f(y)}) rotate(${f(c.r + (on ? t * 420 * swirl : 0))}) scale(${f(1 - m * 0.45)})`);
+        el.setAttribute('opacity', f(1 - m * 0.97));
+      });
+      if (!this.col || this.h < 1) { paste.setAttribute('d', ''); return; }
+      const w = on ? 7 : 2.5, ph = Math.sin(t * (on ? 18 : 3)) * w;
       paste.setAttribute('d', `M130 ${f(y0 + ph)}Q165 ${f(y0 - w - ph)} 200 ${f(y0)}T270 ${f(y0 - ph)}V362H130Z`);
-      paste.setAttribute('fill', pc);
+      paste.setAttribute('fill', this.col);
     },
     tray() {
       const tabs = [['spice', 'tabSpice'], ['season', 'tabSeason'], ['weird', 'tabWeird']];
@@ -288,8 +315,10 @@
         if (n > 6) { toast(T('tooMuch')); return; }
         S.marinade[id] = n;
         const k = S.chunks.length;
-        S.chunks.push({ id, x: f(rand(160, 240)), y: f(JAR_BOTTOM - 14 - Math.floor(k / 5) * 13 - rand(0, 6)), r: f(rand(-40, 40)), isNew: true });
-        if (S.blend > 0) S.blend = Math.max(0, S.blend * (S.chunks.length - 1) / S.chunks.length - 8);
+        // 新食材落在目前的醬面上；進度只因為多了一塊還沒打碎的料而下降
+        const y = Math.min(JAR_BOTTOM - 14 - Math.floor(k / 5) * 13 - rand(0, 6), JAR_BOTTOM - this.level() - 8);
+        S.chunks.push({ id, x: +f(rand(165, 235)), y: +f(y), r: +f(rand(-40, 40)), m: 0, isNew: true });
+        S.blend = S.chunks.reduce((a, c) => a + (c.m || 0), 0) / S.chunks.length * 100;
         Sfx.pop();
         if (MARINADE[id].troll) popText(T('sure'), 200, 180, 'bad');
         this.draw(); renderTray();
@@ -303,13 +332,14 @@
     onHold(h, dt) {
       if (h !== 'blend' || !S.chunks.length) return;
       const before = S.blend;
-      S.blend = Math.min(100, S.blend + dt * 32);
+      S.chunks.forEach((c) => { c.m = Math.min(1, (c.m || 0) + dt * 0.32); });
+      S.blend = S.chunks.reduce((a, c) => a + c.m, 0) / S.chunks.length * 100;
       const fill = $('#holdFill'); if (fill) fill.style.width = S.blend + '%';
       if (before < 100 && S.blend >= 100) { Sfx.ding(); popText(T('smooth'), 200, 170, 'good'); }
       updateNext();
     },
     onHoldEnd() { Sfx.stopBlend(); const b = $('#blender'); if (b) b.classList.remove('shake'); },
-    tick(dt, t) { this.update(t); },
+    tick(dt, t) { this.update(t, dt); },
     canNext() { return S.chunks.length > 0 && S.blend >= 25; },
   };
 
@@ -618,30 +648,49 @@
         <g id="spatula"><path d="M262 196L222 300" stroke="#b07a44" stroke-width="9" stroke-linecap="round"/><path d="M212 290l22 8-6 22-24-6Z" fill="#c48a52"/></g>`;
       hud.innerHTML = `<div class="hud-card" style="left:50%;top:10px;transform:translateX(-50%)">🥜 ${T('simmerLvl')}
         <div class="hud-bar"><div class="zone" style="left:40%;width:33.3%"></div><div class="fill sim-fill" id="simFill"></div></div></div>`;
+      this.r = this.radius(); this.col = sauceColor();
       this.draw();
     },
+    radius() { const n = sum(S.sauce); return n ? Math.min(128, 50 + n * 11) : 0; },
     draw() {
-      const n = sum(S.sauce), col = sauceColor(), sc = $('#sauce');
-      if (n && col) {
-        const R = Math.min(128, 50 + n * 11);
-        sc.setAttribute('rx', R); sc.setAttribute('ry', f(R * 0.64)); sc.setAttribute('fill', col);
-      } else { sc.setAttribute('rx', 0); sc.setAttribute('ry', 0); }
-      $('#sChunks').innerHTML = S.sauceChunks.map((c) => {
-        const g = `<g transform="translate(${c.x} ${c.y}) rotate(${c.r}) scale(.45) translate(-30 -30)">${ICON[c.id]}</g>`;
+      $('#sChunks').innerHTML = S.sauceChunks.map((c, i) => {
+        const g = `<g id="sk${i}"><g transform="scale(.45) translate(-30 -30)">${ICON[c.id]}</g></g>`;
         const out = c.isNew ? `<g class="drop">${g}</g>` : g; c.isNew = false; return out;
       }).join('');
-      this.update();
+      this.update(0);
     },
-    update() {
-      const ch = $('#sChunks'); if (!ch) return;
-      ch.setAttribute('opacity', f(clamp(1 - S.simmer / 45, 0, 1)));
-      const col = sauceColor(); if (col) $('#sauce').setAttribute('fill', col);
+    update(dt) {
+      const sc = $('#sauce'); if (!sc) return;
+      this.r = ease(this.r || 0, this.radius(), dt, 5);
+      const col = sauceColor();
+      if (col) this.col = this.col ? mix(this.col, col, Math.min(1, dt * 3)) : col;
+      sc.setAttribute('rx', f(this.r)); sc.setAttribute('ry', f(this.r * 0.64));
+      if (this.col) sc.setAttribute('fill', this.col);
+      S.sauceChunks.forEach((c, i) => {
+        const el = $('#sk' + i);
+        if (!el) return;
+        const m = c.m || 0;
+        el.setAttribute('transform', `translate(${f(200 + Math.cos(c.a) * c.d)} ${f(304 + Math.sin(c.a) * c.d * 0.6)}) rotate(${f(c.rot + c.a * 30)}) scale(${f(1 - m * 0.5)})`);
+        el.setAttribute('opacity', f(1 - m));
+      });
       const sf = $('#simFill');
       if (sf) {
         sf.style.width = clamp(S.simmer / 150 * 100, 0, 100) + '%';
         sf.style.background = S.simmer > 125 ? '#3a1c0c' : S.simmer > 110 ? '#c8602a' : S.simmer >= 60 ? '#5fc069' : '#d9a865';
       }
     },
+    // 食材落進鍋裡的漣漪
+    ripple(x, y) {
+      [0, 140].forEach((delay) => setTimeout(() => {
+        const box = $('#bubbles'); if (!box) return;
+        const c = document.createElementNS('http://www.w3.org/2000/svg', 'ellipse');
+        c.setAttribute('cx', f(x)); c.setAttribute('cy', f(y)); c.setAttribute('rx', 26); c.setAttribute('ry', 15);
+        c.setAttribute('fill', 'none'); c.setAttribute('stroke', mix(sauceColor() || '#c98d4a', '#ffffff', 0.45));
+        c.setAttribute('stroke-width', '2.5'); c.setAttribute('class', 'bubble'); box.appendChild(c);
+        setTimeout(() => c.remove(), 1000);
+      }, 260 + delay));
+    },
+    tick(dt) { this.update(dt); },
     tray() {
       const tabs = [['main', 'tabMain'], ['weird', 'tabWeird']];
       const list = Object.entries(SAUCE).filter(([, d]) => d.tab === S.tab5);
@@ -658,8 +707,9 @@
         const n = (S.sauce[id] || 0) + 1;
         if (n > 6) { toast(T('wokFull')); return; }
         S.sauce[id] = n;
-        const a = rand(0, Math.PI * 2), r = Math.sqrt(Math.random()) * 70;
-        S.sauceChunks.push({ id, x: f(200 + Math.cos(a) * r), y: f(304 + Math.sin(a) * r * 0.6), r: f(rand(-40, 40)), isNew: true });
+        const a = rand(0, Math.PI * 2), d = Math.sqrt(Math.random()) * 70;
+        S.sauceChunks.push({ id, a, d, rot: rand(-40, 40), m: 0, isNew: true });
+        this.ripple(200 + Math.cos(a) * d, 304 + Math.sin(a) * d * 0.6);
         if (S.simmer > 0) S.simmer = Math.max(0, S.simmer - 12);
         Sfx.pop();
         if (SAUCE[id].troll) popText(T('odd'), 200, 200, 'bad');
@@ -675,11 +725,12 @@
       if (h !== 'simmer' || !sum(S.sauce)) return;
       const before = S.simmer;
       S.simmer = Math.min(150, S.simmer + dt * 14);
+      // 攪拌時食材繞著鍋子轉、慢慢化開；化開的就不會再浮回來
+      S.sauceChunks.forEach((c) => { c.a += dt * 2.6; c.m = Math.min(1, (c.m || 0) + dt * 14 / 45); });
       if (before < 60 && S.simmer >= 60) { popText(T('aroma'), 200, 200, 'good'); Sfx.ding(); }
       if (before < 125 && S.simmer >= 125) { popText(T('burnt'), 200, 200, 'bad'); Sfx.bad(); }
       if (Math.random() < dt * 9) this.bubble();
       const fill = $('#holdFill'); if (fill) fill.style.width = clamp(S.simmer / 150 * 100, 0, 100) + '%';
-      this.update();
     },
     onHoldEnd() { const fl = $('#flames'); if (fl) fl.setAttribute('opacity', '0'); const sp = $('#spatula'); if (sp) sp.classList.remove('stir'); },
     bubble() {
