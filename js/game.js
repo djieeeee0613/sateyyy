@@ -129,6 +129,7 @@
       grill: null,
       sauce: {}, sauceChunks: [], simmer: 0, tab5: 'main',
       sides: {},
+      platePos: {}, plateOrder: [], // 擺盤時拖過的位置和前後順序
     });
   }
 
@@ -746,39 +747,43 @@
   // ================= 步驟 6：擺盤 =================
   function plateSVG() {
     let s = Art.plate(200, 300, 178, 118) + Art.bananaLeaf(202, 300, 1.02);
+    const items = [];
+    // cx, cy 是這塊東西的中心，拖曳時用來限制不要拖出畫面
+    const item = (id, cx, cy, svg) => items.push({ id, cx, cy, svg });
     const col = sauceColor();
     if (col) {
       // 木碗花生醬：花生碎和紅油
-      s += `<ellipse cx="106" cy="256" rx="52" ry="35" fill="#1d1004" opacity=".28"/>
+      let bowl = `<ellipse cx="106" cy="256" rx="52" ry="35" fill="#1d1004" opacity=".28"/>
         <ellipse cx="104" cy="250" rx="50" ry="34" fill="#7a4a22"/>
         <ellipse cx="104" cy="244" rx="50" ry="31" fill="#c08a52"/>
         <ellipse cx="104" cy="244" rx="43" ry="25" fill="${col}"/>`;
-      if (S.sauce.chili) s += `<path d="M74 240q10-14 34-10q22 4 26 12q-14-6-28-2q-18 6-32 0Z" fill="#d8431c" opacity=".55"/>`;
+      if (S.sauce.chili) bowl += `<path d="M74 240q10-14 34-10q22 4 26 12q-14-6-28-2q-18 6-32 0Z" fill="#d8431c" opacity=".55"/>`;
       if (S.sauce.peanut) {
         for (let i = 0; i < 22; i++) {
           const a = i * 2.4, d = 4 + (i * 7) % 34;
-          s += `<ellipse cx="${f(104 + Math.cos(a) * d)}" cy="${f(244 + Math.sin(a) * d * 0.56)}" rx="2.6" ry="1.9" fill="${i % 3 ? '#e8bd72' : '#a9702f'}"/>`;
+          bowl += `<ellipse cx="${f(104 + Math.cos(a) * d)}" cy="${f(244 + Math.sin(a) * d * 0.56)}" rx="2.6" ry="1.9" fill="${i % 3 ? '#e8bd72' : '#a9702f'}"/>`;
         }
       }
-      s += `<path d="M76 236q16-12 40-8" stroke="#fff" stroke-width="2.5" opacity=".35" fill="none" stroke-linecap="round"/>`;
+      bowl += `<path d="M76 236q16-12 40-8" stroke="#fff" stroke-width="2.5" opacity=".35" fill="none" stroke-linecap="round"/>`;
+      item('bowl', 104, 246, bowl);
     }
     if (S.sides.ketupat) {
       // 米糕切塊（立方體）
-      [[232, 222], [262, 218], [292, 226], [248, 240], [279, 244]].forEach(([x, y]) => {
-        s += `<g transform="translate(${x} ${y})" stroke="#d9d2bd" stroke-width=".8" stroke-linejoin="round">
-          <path d="M-14 -6L0 -13 14 -6 0 1Z" fill="#fffef6"/><path d="M-14 -6V8L0 15V1Z" fill="#ece8d8"/><path d="M14 -6V8L0 15V1Z" fill="#dfd9c4"/></g>`;
+      [[232, 222], [262, 218], [292, 226], [248, 240], [279, 244]].forEach(([x, y], i) => {
+        item('ke' + i, x, y, `<g transform="translate(${x} ${y})" stroke="#d9d2bd" stroke-width=".8" stroke-linejoin="round">
+          <path d="M-14 -6L0 -13 14 -6 0 1Z" fill="#fffef6"/><path d="M-14 -6V8L0 15V1Z" fill="#ece8d8"/><path d="M14 -6V8L0 15V1Z" fill="#dfd9c4"/></g>`);
       });
     }
     if (S.sides.cucumber) {
       // 半月形黃瓜片
-      [[326, 270, -30], [344, 290, 15], [322, 300, 60], [346, 318, -10], [320, 330, 35]].forEach(([x, y, r]) => {
-        s += `<g transform="translate(${x} ${y}) rotate(${r})"><path d="M-17 0A17 15 0 0 0 17 0Z" fill="#2f7a30"/><path d="M-14 0A14 12 0 0 0 14 0Z" fill="#d9efb4"/><path d="M-7 1.5q7 6 14 0" fill="none" stroke="#a9cf7c" stroke-width="2" stroke-dasharray="1.5 3" stroke-linecap="round"/></g>`;
+      [[326, 270, -30], [344, 290, 15], [322, 300, 60], [346, 318, -10], [320, 330, 35]].forEach(([x, y, r], i) => {
+        item('cu' + i, x, y, `<circle cx="${x}" cy="${y}" r="17" fill="transparent"/><g transform="translate(${x} ${y}) rotate(${r})"><path d="M-17 0A17 15 0 0 0 17 0Z" fill="#2f7a30"/><path d="M-14 0A14 12 0 0 0 14 0Z" fill="#d9efb4"/><path d="M-7 1.5q7 6 14 0" fill="none" stroke="#a9cf7c" stroke-width="2" stroke-dasharray="1.5 3" stroke-linecap="round"/></g>`);
       });
     }
     if (S.sides.onion) {
       // 紅蔥切瓣
-      [[300, 354, -20], [326, 352, 40], [278, 366, 10]].forEach(([x, y, r]) => {
-        s += `<g transform="translate(${x} ${y}) rotate(${r})"><path d="M-14 7Q-10 -12 2 -14Q14 -6 13 8Q0 14 -14 7Z" fill="#a8468c"/><path d="M-9 6Q-6 -7 2 -9Q9 -3 9 6Q0 10 -9 6Z" fill="#fbeef7"/><path d="M-4 6Q-2 -2 2 -4M3 7Q5 1 4 -2" fill="none" stroke="#c77ab0" stroke-width="1.2"/></g>`;
+      [[300, 354, -20], [326, 352, 40], [278, 366, 10]].forEach(([x, y, r], i) => {
+        item('on' + i, x, y, `<circle cx="${x}" cy="${y}" r="17" fill="transparent"/><g transform="translate(${x} ${y}) rotate(${r})"><path d="M-14 7Q-10 -12 2 -14Q14 -6 13 8Q0 14 -14 7Z" fill="#a8468c"/><path d="M-9 6Q-6 -7 2 -9Q9 -3 9 6Q0 10 -9 6Z" fill="#fbeef7"/><path d="M-4 6Q-2 -2 2 -4M3 7Q5 1 4 -2" fill="none" stroke="#c77ab0" stroke-width="1.2"/></g>`);
       });
     }
     const g = S.grill;
@@ -787,8 +792,15 @@
       const charr = clamp((Math.max(sk.a, sk.b) - 52) / 38, 0, 1);
       const stick = mix('#e3c48c', '#1a120c', clamp(sk.stick / 110, 0, 1));
       const tf = `translate(${188 + i * 25} ${402 - i * 9}) rotate(${-54 + i * 3}) scale(1)`;
-      s += `<g transform="translate(3 6)" opacity=".22"><g transform="${tf}">${Art.skewer(sk.pieces, '#000000', { stick: '#000000' })}</g></g>
-        <g transform="${tf}">${Art.skewer(sk.pieces, col2, { stick, char: charr, gloss: 0.25 + sk.oil * 0.2 })}</g>`;
+      item('sk' + i, 188 + i * 25 - 62, 402 - i * 9 - 50, `<g transform="translate(3 6)" opacity=".22"><g transform="${tf}">${Art.skewer(sk.pieces, '#000000', { stick: '#000000' })}</g></g>
+        <g transform="${tf}">${Art.skewer(sk.pieces, col2, { stick, char: charr, gloss: 0.25 + sk.oil * 0.2 })}</g>`);
+    });
+    // 拖過的東西排在最上層
+    const rank = (id) => S.plateOrder.indexOf(id);
+    items.sort((x, y) => rank(x.id) - rank(y.id));
+    items.forEach((it) => {
+      const [dx, dy] = S.platePos[it.id] || [0, 0];
+      s += `<g class="drag" data-drag="${it.id}" data-cx="${it.cx}" data-cy="${it.cy}" transform="translate(${f(dx)} ${f(dy)})">${it.svg}</g>`;
     });
     return s;
   }
@@ -1024,6 +1036,36 @@
     if (step) updateNext();
   };
   window.addEventListener('pointerup', endHold);
+
+  // ---------- 擺盤拖曳 ----------
+  let drag = null;
+  const scenePoint = (e) => new DOMPoint(e.clientX, e.clientY).matrixTransform(layer.getScreenCTM().inverse());
+  layer.addEventListener('pointerdown', (e) => {
+    const el = step === Step6 && !drag && e.target.closest('[data-drag]');
+    if (!el) return;
+    e.preventDefault();
+    const id = el.dataset.drag, from = scenePoint(e), [dx, dy] = S.platePos[id] || [0, 0];
+    drag = { el, id, pointer: e.pointerId, x: from.x - dx, y: from.y - dy };
+    S.plateOrder = S.plateOrder.filter((k) => k !== id).concat(id);
+    layer.appendChild(el); // 拿起來的放最上面
+    el.classList.add('held');
+    Sfx.tick();
+  });
+  window.addEventListener('pointermove', (e) => {
+    if (!drag || e.pointerId !== drag.pointer) return;
+    const to = scenePoint(e), cx = +drag.el.dataset.cx, cy = +drag.el.dataset.cy;
+    const dx = clamp(to.x - drag.x, 36 - cx, 364 - cx), dy = clamp(to.y - drag.y, 190 - cy, 420 - cy);
+    S.platePos[drag.id] = [dx, dy];
+    drag.el.setAttribute('transform', `translate(${f(dx)} ${f(dy)})`);
+  });
+  const drop = (e) => {
+    if (!drag || e.pointerId !== drag.pointer) return;
+    drag.el.classList.remove('held');
+    drag = null;
+    Sfx.pop();
+  };
+  window.addEventListener('pointerup', drop);
+  window.addEventListener('pointercancel', drop);
   window.addEventListener('pointercancel', endHold);
   window.addEventListener('blur', endHold);
 

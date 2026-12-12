@@ -337,3 +337,7 @@ html[lang="en"] .item, html[lang="ms"] .item { font-size: 12px; }
   .tray { min-height: 150px; gap: 5px; padding-top: 5px; }
   .item svg { width: 38px; height: 38px; }
 }
+
+/* 擺盤時可以拖的東西 */
+#layer .drag { cursor: grab; }
+#layer .drag.held { cursor: grabbing; filter: drop-shadow(0 6px 4px rgba(58, 30, 8, .35)); }

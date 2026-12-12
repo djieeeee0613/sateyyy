@@ -76,7 +76,7 @@
     flipAll:  { zh: '全部翻面', en: 'Flip All', ms: 'Terbalikkan Semua' },
     simmer:   { zh: '按住小火慢煮', en: 'Hold to Simmer', ms: 'Tahan untuk Masak' },
     skewerProgress: { zh: '第 {n} / 5 串 · 這串 {k}/3 塊', en: 'Skewer {n}/5 · {k}/3 pieces', ms: 'Cucuk {n}/5 · {k}/3 ketul' },
-    sidesNote: { zh: '點一下加上去，再點一下拿掉', en: 'Tap to add, tap again to remove', ms: 'Tekan untuk tambah, tekan sekali lagi untuk buang' },
+    sidesNote: { zh: '點一下加上或拿掉；盤子上的東西可以拖著擺', en: 'Tap to add or remove — drag things on the plate to arrange them', ms: 'Tekan untuk tambah atau buang — seret barang atas pinggan untuk susun sendiri' },
 
     // HUD 與場景文字
     heat:       { zh: '火力', en: 'Heat', ms: 'Api' },
