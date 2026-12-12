@@ -19,6 +19,7 @@
 index.html             入口
 css/style.css          樣式
 js/i18n.js             三語字典（繁中 / English / Bahasa Melayu），改翻譯改這裡
+js/guests.js           首頁座位上可以點的客人
 js/bgm.js              背景音樂與環境音（音量在檔案最上面調）
 js/art.js              SVG 圖示與場景元件
 js/game.js             遊戲流程、計分、結局
@@ -61,3 +62,5 @@ git push -u origin main
 | --- | --- | --- | --- |
 | `assets/audio/rasa-sayang-cc0.mp3` | 背景音樂 | [Rasa Sayang.ogg — Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Rasa_Sayang.ogg)（使用 MP3 轉檔版） | Syntax Media |
 | `assets/audio/kopitiam-cc0.mp3` | 馬來西亞咖啡店環境音 | [Coffeeshop.wav — Freesound](https://freesound.org/people/adoreonline/sounds/510250/)（使用 MP3 預覽版） | adoreonline |
+
+`assets/audio/guest-suit.mp3`（座位客人的一句話）節錄自網路迷因影片 [can you speak english](https://youtu.be/7stqdLJB6R4)，著作權屬原作者，僅供朋友間非商業娛樂，權利人要求即移除。上面的 CC0 說明不包含這個檔案。
