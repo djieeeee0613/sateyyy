@@ -198,46 +198,74 @@
       <path d="M${f(cx - rx * 0.7)} ${f(cy - ry * 0.55)}q${f(rx * 0.3)} ${f(-ry * 0.2)} ${f(rx * 0.6)} ${f(-ry * 0.25)}" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".8"/>`;
   }
 
-  function piece(x, y, w, h, color, rot, opts) {
-    opts = opts || {};
-    const char = opts.char || 0, gloss = opts.gloss || 0;
-    let s = `<g transform="translate(${f(x)} ${f(y)}) rotate(${f(rot || 0)})">
-      <rect x="${f(-w / 2)}" y="${f(-h / 2)}" width="${f(w)}" height="${f(h)}" rx="${f(h * 0.38)}" fill="${color}" stroke="${mix(color, '#000000', 0.28)}" stroke-width="1.2"/>
-      <path d="M${f(-w / 2 + 6)} ${f(-h / 2 + 5)}q${f(w * 0.3)} -3 ${f(w * 0.55)} 0" stroke="#fff" stroke-opacity="${f(0.22 + gloss * 0.45)}" stroke-width="2.6" fill="none" stroke-linecap="round"/>`;
-    if (char > 0) {
-      s += `<path d="M${f(-w / 2 + 6)} ${f(-h * 0.1)}L${f(w / 2 - 6)} ${f(-h * 0.3)}M${f(-w / 2 + 6)} ${f(h * 0.3)}L${f(w / 2 - 6)} ${f(h * 0.1)}" stroke="#2a140a" stroke-opacity="${f(clamp(char, 0, 1))}" stroke-width="3" stroke-linecap="round"/>`;
-    }
-    return s + '</g>';
+  // 不規則的肉塊外形（中心 0,0，約 36×40），幾種輪替才不會像積木
+  const CHUNKS = [
+    'M-16 -12Q-8 -22 4 -18Q17 -20 17 -7Q21 2 15 9Q17 19 4 19Q-6 23 -13 16Q-22 11 -17 1Q-21 -7 -16 -12Z',
+    'M-13 -18Q0 -21 8 -16Q19 -13 15 -2Q21 9 11 15Q5 23 -7 18Q-19 17 -17 6Q-21 -3 -14 -8Q-18 -15 -13 -18Z',
+    'M-17 -9Q-15 -20 -3 -17Q8 -23 15 -13Q22 -4 16 4Q19 16 7 17Q-2 22 -11 17Q-20 14 -16 4Q-20 -3 -17 -9Z',
+    'M-11 -17Q2 -22 11 -15Q20 -9 17 1Q18 14 8 17Q-3 23 -12 15Q-19 9 -16 0Q-22 -12 -11 -17Z',
+  ];
+  // o：{ char 焦痕 0~1, gloss 油亮 0~1, ids [肉, 焦, 油] 給烤爐即時更新用 }
+  function meat(color, v, o) {
+    o = o || {};
+    const id = (i) => (o.ids ? ` id="${o.ids[i]}"` : '');
+    const flip = v % 2 ? -1 : 1;
+    return `<path${id(0)} d="${CHUNKS[v % CHUNKS.length]}" fill="${color}" stroke="#6b2f0c" stroke-opacity=".45" stroke-width="1.3" stroke-linejoin="round"/>
+      <g transform="scale(${flip} 1)">
+        <path d="M-15 8Q-4 19 9 14Q16 11 16 3Q10 12 -2 11Q-10 12 -15 8Z" fill="#5a2400" opacity=".22"/>
+        <path d="M-11 -2q6 5 13 1M-4 9q6 -4 12 -2M2 -13q-3 6 3 10" fill="none" stroke="#7a3406" stroke-opacity=".35" stroke-width="1.3" stroke-linecap="round"/>
+        <g${id(1)} opacity="${f(clamp(o.char || 0, 0, 1))}">
+          <path d="M-14 -9q5 -7 12 -5q-2 5 -6 5q-2 4 -6 0Z" fill="#2a0f04"/>
+          <path d="M3 3q8 -5 12 0q-1 6 -6 5q-5 3 -6 -5Z" fill="#2a0f04"/>
+          <path d="M-12 8q4 -3 7 1q-3 4 -7 -1ZM7 -13q4 0 5 4q-4 1 -5 -4Z" fill="#3d1605"/>
+          <path d="M-9 -2l8 -3M-1 14l8 -3" stroke="#3d1605" stroke-width="2.4" stroke-linecap="round"/>
+        </g>
+        <g${id(2)} opacity="${f(0.22 + (o.gloss || 0) * 0.55)}" fill="none" stroke="#fff6c8" stroke-linecap="round">
+          <path d="M-10 -13q7 -4 14 -1" stroke-width="2.8"/>
+          <path d="M-13 -3q1 -3 3 -4M8 -3q4 1 4 4" stroke-width="2"/>
+        </g>
+      </g>`;
   }
 
-  // 直立的一支沙爹：手柄端在 (0,0)，尖端朝上
+  function piece(x, y, w, h, color, rot, opts) {
+    return `<g transform="translate(${f(x)} ${f(y)}) rotate(${f(rot || 0)}) scale(${f(w / 36)} ${f(h / 34)})">${meat(color, Math.abs(Math.round(x + y + (rot || 0))), opts)}</g>`;
+  }
+
+  // 竹籤：尖端朝上，有一點竹節
+  function stickPath(tip, end, color, id) {
+    return `<path${id ? ` id="${id}"` : ''} d="M-2.4 ${end}V${tip + 10}L0 ${tip}L2.4 ${tip + 10}V${end}Z" fill="${color}" stroke="${mix(color, '#000000', 0.32)}" stroke-width=".8"/>
+      <path d="M-2.4 ${end - 20}h4.8M-2.4 ${end - 34}h4.8" stroke="#8a6a3a" stroke-width="1" opacity=".7"/>`;
+  }
+
+  // 直立的一支 satay：手柄端在 (0,0)，尖端朝上
   function skewer(pieces, colors, opts) {
     opts = opts || {};
-    const stick = opts.stick || '#e3c48c';
-    let s = `<path d="M-2.4 0V-142L0 -152L2.4 -142V0Z" fill="${stick}" stroke="${mix(stick, '#000000', 0.3)}" stroke-width=".8"/>`;
+    let s = stickPath(-154, 6, opts.stick || '#e3c48c');
     pieces.forEach((p, i) => {
       const c = Array.isArray(colors) ? colors[i] : colors;
-      s += piece(p.off || 0, -122 + i * 34, 36, 30, c, p.rot || 0, { char: opts.char || 0, gloss: opts.gloss || 0 });
+      s += `<g transform="translate(${f(p.off || 0)} ${-122 + i * 34}) rotate(${f(p.rot || 0)}) scale(.98 1.02)">${meat(c, i * 3 + Math.abs(Math.round(p.rot || 0)), opts)}</g>`;
     });
     return s;
   }
 
+  // 藤編托盤
   function plate(cx, cy, rx, ry) {
-    return `<ellipse cx="${cx}" cy="${f(cy + 10)}" rx="${rx + 4}" ry="${ry + 4}" fill="#5a3010" opacity=".16"/>
-      <ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="#fbfaf6" stroke="#ddd6c8" stroke-width="2"/>
-      <ellipse cx="${cx}" cy="${cy}" rx="${rx - 10}" ry="${ry - 8}" fill="none" stroke="#4a76b8" stroke-width="3"/>
-      <ellipse cx="${cx}" cy="${cy}" rx="${rx - 16}" ry="${ry - 13}" fill="none" stroke="#4a76b8" stroke-width="1.2" stroke-dasharray="3 5"/>`;
+    const ring = (dx, dy, color, width, dash) => `<ellipse cx="${cx}" cy="${cy}" rx="${rx - dx}" ry="${ry - dy}" fill="none" stroke="${color}" stroke-width="${width}"${dash ? ` stroke-dasharray="${dash}"` : ''}/>`;
+    return `<ellipse cx="${cx}" cy="${f(cy + 10)}" rx="${rx + 4}" ry="${ry + 4}" fill="#3a1e08" opacity=".22"/>
+      <ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="#8f5a2b"/>
+      ${ring(4, 4, '#c48a4c', 7, '7 4')}${ring(11, 10, '#a86f38', 6, '5 5')}${ring(0, 0, '#6b3f1c', 2)}
+      <ellipse cx="${cx}" cy="${cy}" rx="${rx - 16}" ry="${ry - 14}" fill="#9c6934"/>`;
   }
 
   function bananaLeaf(cx, cy, s) {
-    return `<g transform="translate(${cx} ${cy}) scale(${s}) rotate(-14)">
-      <path d="M-150 10Q-60 -70 150 -20Q60 70 -150 10Z" fill="#4f9a3a"/>
-      <path d="M-150 10Q-60 -70 150 -20" fill="none" stroke="#3e7f2d" stroke-width="2"/>
-      <path d="M-150 10L150 -20" stroke="#8cc46a" stroke-width="3"/>
-      <g stroke="#6fb04f" stroke-width="1.4">
-      <path d="M-100 5L-80 -30M-60 1L-40 -40M-20 -3L0 -44M20 -7L40 -42M60 -11L80 -36M100 -15L115 -30"/>
-      <path d="M-100 5L-82 28M-60 1L-42 34M-20 -3L-2 34M20 -7L38 30M60 -11L76 22M100 -15L112 4"/></g></g>`;
+    let veins = '';
+    for (let x = -120; x <= 110; x += 23) veins += `M${x} ${f(5 - (x + 120) * 0.09)}l22 -46M${x} ${f(5 - (x + 120) * 0.09)}l20 48`;
+    return `<g transform="translate(${cx} ${cy}) scale(${s}) rotate(-10)">
+      <clipPath id="leafClip"><path d="M-152 12Q-90 -92 60 -78Q128 -66 156 -22Q120 70 -10 74Q-112 70 -152 12Z"/></clipPath>
+      <path d="M-152 12Q-90 -92 60 -78Q128 -66 156 -22Q120 70 -10 74Q-112 70 -152 12Z" fill="#2f6f2c"/>
+      <path clip-path="url(#leafClip)" d="${veins}" fill="none" stroke="#4f9440" stroke-width="2.2"/>
+      <path d="M-152 12L156 -22" stroke="#8cbf5e" stroke-width="3.5" stroke-linecap="round"/></g>`;
   }
 
-  window.Art = { f, clamp, mix, grad, hex2rgb, ICON, enamelBowl, piece, skewer, plate, bananaLeaf };
+  window.Art = { f, clamp, mix, grad, hex2rgb, ICON, enamelBowl, meat, stickPath, piece, skewer, plate, bananaLeaf };
 })();

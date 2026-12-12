@@ -160,9 +160,9 @@
   }
   function cookColor(d) {
     const raw = S.rawColor;
-    let gold = S.marinade.turmeric ? '#d68a2c' : '#b0703e';
+    let gold = S.marinade.turmeric ? '#e8991c' : '#bd7530';
     if (S.meat && S.meat !== 'chicken') gold = mix(gold, '#7a3a1c', 0.35);
-    return grad([[0, raw], [45, mix(raw, gold, 0.45)], [95, gold], [118, '#7a3c18'], [136, '#3b1d0e'], [160, '#161010']], d);
+    return grad([[0, raw], [45, mix(raw, gold, 0.5)], [95, gold], [118, mix(gold, '#6a2a06', 0.55)], [136, '#3b1d0e'], [160, '#161010']], d);
   }
   function sauceBase() {
     let tot = 0, rgb = [0, 0, 0];
@@ -522,12 +522,9 @@
         let g = `<g data-hit="sk" data-i="${i}" transform="translate(${GX[i]} 0)">
           <rect x="-27" y="178" width="54" height="240" fill="transparent"/>
           <g id="skin${i}">
-          <path id="st${i}" d="M-2.6 400V194L0 182L2.6 194V400Z" fill="#e3c48c" stroke="#a8875a" stroke-width=".8"/>`;
+          ${Art.stickPath(182, 402, '#e3c48c', 'st' + i)}`;
         sk.pieces.forEach((p, j) => {
-          g += `<g transform="translate(${p.off} ${PY[j]}) rotate(${p.rot})">
-            <rect id="pc${i}_${j}" x="-19" y="-15" width="38" height="30" rx="11" fill="${S.rawColor}" stroke="#00000033" stroke-width="1.2"/>
-            <path id="ch${i}_${j}" d="M-13 -3L13 -9M-13 9L13 3" stroke="#2a140a" stroke-width="3" stroke-linecap="round" opacity="0"/>
-            <path id="gl${i}_${j}" d="M-12 -10q10-3 20 0" stroke="#fff" stroke-width="2.6" stroke-linecap="round" fill="none" opacity=".2"/></g>`;
+          g += `<g transform="translate(${p.off} ${PY[j]}) rotate(${p.rot}) scale(1.04 1.05)">${Art.meat(S.rawColor, j * 3 + Math.abs(Math.round(p.rot || 0)), { ids: [`pc${i}_${j}`, `ch${i}_${j}`, `gl${i}_${j}`] })}</g>`;
         });
         g += `</g>
           <rect x="-23" y="405" width="46" height="8" rx="4" fill="url(#doneGrad)" stroke="#fff" stroke-width="1.5"/>
@@ -613,7 +610,7 @@
         for (let j = 0; j < PER; j++) {
           const pc = $(`#pc${i}_${j}`); if (!pc) return;
           pc.setAttribute('fill', col);
-          $(`#ch${i}_${j}`).setAttribute('opacity', f(clamp((top - 80) / 50, 0, 0.85)));
+          $(`#ch${i}_${j}`).setAttribute('opacity', f(clamp((top - 55) / 42, 0, 0.95)));
           $(`#gl${i}_${j}`).setAttribute('opacity', f(0.18 + sk.oil * 0.14));
         }
         $('#mk' + i).setAttribute('x', f(-25 + clamp(under / 150, 0, 1) * 46));
@@ -748,37 +745,50 @@
 
   // ================= 步驟 6：擺盤 =================
   function plateSVG() {
-    let s = Art.plate(200, 300, 172, 112) + Art.bananaLeaf(205, 296, 0.95);
+    let s = Art.plate(200, 300, 178, 118) + Art.bananaLeaf(202, 300, 1.02);
     const col = sauceColor();
     if (col) {
-      s += `<ellipse cx="104" cy="250" rx="46" ry="30" fill="#5a3010" opacity=".15"/>
-        <ellipse cx="104" cy="244" rx="44" ry="28" fill="#f5efe2" stroke="#d8cfbd" stroke-width="2"/>
-        <ellipse cx="104" cy="244" rx="36" ry="21" fill="${col}"/>
-        <path d="M84 238q14-6 30 0" stroke="#fff" stroke-width="2.5" opacity=".35" fill="none" stroke-linecap="round"/>`;
-      if (S.sauce.chili) s += `<circle cx="96" cy="246" r="3" fill="#d23a2e"/><circle cx="114" cy="241" r="2.4" fill="#d23a2e"/>`;
-      if (S.sauce.peanut) s += `<ellipse cx="108" cy="250" rx="3.5" ry="2.5" fill="#d9a865"/><ellipse cx="94" cy="240" rx="3" ry="2" fill="#d9a865"/>`;
+      // 木碗花生醬：花生碎和紅油
+      s += `<ellipse cx="106" cy="256" rx="52" ry="35" fill="#1d1004" opacity=".28"/>
+        <ellipse cx="104" cy="250" rx="50" ry="34" fill="#7a4a22"/>
+        <ellipse cx="104" cy="244" rx="50" ry="31" fill="#c08a52"/>
+        <ellipse cx="104" cy="244" rx="43" ry="25" fill="${col}"/>`;
+      if (S.sauce.chili) s += `<path d="M74 240q10-14 34-10q22 4 26 12q-14-6-28-2q-18 6-32 0Z" fill="#d8431c" opacity=".55"/>`;
+      if (S.sauce.peanut) {
+        for (let i = 0; i < 22; i++) {
+          const a = i * 2.4, d = 4 + (i * 7) % 34;
+          s += `<ellipse cx="${f(104 + Math.cos(a) * d)}" cy="${f(244 + Math.sin(a) * d * 0.56)}" rx="2.6" ry="1.9" fill="${i % 3 ? '#e8bd72' : '#a9702f'}"/>`;
+        }
+      }
+      s += `<path d="M76 236q16-12 40-8" stroke="#fff" stroke-width="2.5" opacity=".35" fill="none" stroke-linecap="round"/>`;
     }
     if (S.sides.ketupat) {
-      [[296, 236], [324, 232], [310, 256], [338, 254]].forEach(([x, y]) => {
-        s += `<g transform="translate(${x} ${y})"><rect x="-13" y="-11" width="26" height="22" rx="3" fill="#fbfaf2" stroke="#ddd6c4"/><path d="M-13 -11l6 -5h26l-6 5" fill="#f1ede0" stroke="#ddd6c4"/></g>`;
+      // 米糕切塊（立方體）
+      [[232, 222], [262, 218], [292, 226], [248, 240], [279, 244]].forEach(([x, y]) => {
+        s += `<g transform="translate(${x} ${y})" stroke="#d9d2bd" stroke-width=".8" stroke-linejoin="round">
+          <path d="M-14 -6L0 -13 14 -6 0 1Z" fill="#fffef6"/><path d="M-14 -6V8L0 15V1Z" fill="#ece8d8"/><path d="M14 -6V8L0 15V1Z" fill="#dfd9c4"/></g>`;
       });
     }
     if (S.sides.cucumber) {
-      [[322, 296], [348, 314], [318, 322], [344, 340]].forEach(([x, y]) => {
-        s += `<ellipse cx="${x}" cy="${y}" rx="15" ry="10" fill="#3f8a3c"/><ellipse cx="${x}" cy="${y - 1}" rx="12" ry="7.5" fill="#d6edb0"/><ellipse cx="${x}" cy="${y - 1}" rx="5" ry="3" fill="#eef7d6"/>`;
+      // 半月形黃瓜片
+      [[326, 270, -30], [344, 290, 15], [322, 300, 60], [346, 318, -10], [320, 330, 35]].forEach(([x, y, r]) => {
+        s += `<g transform="translate(${x} ${y}) rotate(${r})"><path d="M-17 0A17 15 0 0 0 17 0Z" fill="#2f7a30"/><path d="M-14 0A14 12 0 0 0 14 0Z" fill="#d9efb4"/><path d="M-7 1.5q7 6 14 0" fill="none" stroke="#a9cf7c" stroke-width="2" stroke-dasharray="1.5 3" stroke-linecap="round"/></g>`;
       });
     }
     if (S.sides.onion) {
-      [[86, 316], [106, 332], [76, 340]].forEach(([x, y], i) => {
-        s += `<g transform="translate(${x} ${y}) rotate(${i * 40 - 30})"><path d="M-12 6L0 -12 12 6Z" fill="#9b4a8a"/><path d="M-7 6L0 -5 7 6Z" fill="#f2e2ee"/></g>`;
+      // 紅蔥切瓣
+      [[300, 354, -20], [326, 352, 40], [278, 366, 10]].forEach(([x, y, r]) => {
+        s += `<g transform="translate(${x} ${y}) rotate(${r})"><path d="M-14 7Q-10 -12 2 -14Q14 -6 13 8Q0 14 -14 7Z" fill="#a8468c"/><path d="M-9 6Q-6 -7 2 -9Q9 -3 9 6Q0 10 -9 6Z" fill="#fbeef7"/><path d="M-4 6Q-2 -2 2 -4M3 7Q5 1 4 -2" fill="none" stroke="#c77ab0" stroke-width="1.2"/></g>`;
       });
     }
     const g = S.grill;
     (g ? g.sk : []).forEach((sk, i) => {
       const avg = (sk.a + sk.b) / 2, col2 = cookColor(avg);
-      const charr = clamp((Math.max(sk.a, sk.b) - 100) / 40, 0, 0.85);
+      const charr = clamp((Math.max(sk.a, sk.b) - 52) / 38, 0, 1);
       const stick = mix('#e3c48c', '#1a120c', clamp(sk.stick / 110, 0, 1));
-      s += `<g transform="translate(${196 + i * 26} ${396 - i * 6}) rotate(${-58 + i * 4}) scale(.95)">${Art.skewer(sk.pieces, col2, { stick, char: charr, gloss: sk.oil * 0.2 })}</g>`;
+      const tf = `translate(${188 + i * 25} ${402 - i * 9}) rotate(${-54 + i * 3}) scale(1)`;
+      s += `<g transform="translate(3 6)" opacity=".22"><g transform="${tf}">${Art.skewer(sk.pieces, '#000000', { stick: '#000000' })}</g></g>
+        <g transform="${tf}">${Art.skewer(sk.pieces, col2, { stick, char: charr, gloss: 0.25 + sk.oil * 0.2 })}</g>`;
     });
     return s;
   }
@@ -959,7 +969,7 @@
 
   // ================= 首頁插圖 =================
   function drawModeArt() {
-    const col = ['#d68a2c', '#c97a26', '#d99238'];
+    const col = ['#e8991c', '#d9861a', '#eda52a'];
     let s = `<svg viewBox="0 0 360 104" preserveAspectRatio="xMidYMid slice">
       <ellipse cx="180" cy="120" rx="230" ry="50" fill="#ffe2a8" opacity=".6"/>
       <g transform="translate(64 66)">${Art.enamelBowl(0, 0, 44, 28)}<ellipse cx="0" cy="2" rx="34" ry="19" fill="#b8692e"/><circle cx="-8" cy="0" r="2.5" fill="#d23a2e"/><ellipse cx="9" cy="5" rx="3.5" ry="2.4" fill="#e2b475"/></g>

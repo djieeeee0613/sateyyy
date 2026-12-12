@@ -10,12 +10,12 @@
   };
 
   const UI = {
-    docTitle:     { zh: '沙爹檔 Satay Kopitiam', en: 'Satay Kopitiam — a satay stall game', ms: 'Satay Kopitiam — permainan gerai sate' },
-    heroAlt:      { zh: '綠色南洋店屋 kopitiam 門口，前面有沙爹推車', en: 'A green shophouse kopitiam with a satay cart out front', ms: 'Kopitiam rumah kedai hijau dengan kereta sorong sate di hadapan' },
-    subtitle:     { zh: '沙爹檔', en: 'Kopitiam Stall', ms: 'Gerai Sate' },
+    docTitle:     { zh: '沙爹檔 Satay Kopitiam', en: 'Satay Kopitiam — a satay stall game', ms: 'Satay Kopitiam — permainan gerai satay' },
+    heroAlt:      { zh: '綠色南洋店屋 kopitiam 門口，前面有沙爹推車', en: 'A green shophouse kopitiam with a satay cart out front', ms: 'Kopitiam rumah kedai hijau dengan kereta sorong satay di hadapan' },
+    subtitle:     { zh: '沙爹檔', en: 'Kopitiam Stall', ms: 'Gerai Satay' },
     tagline:      { zh: '在老 kopitiam 門口開一檔沙爹：香茅薑黃打醃料、竹籤串肉、炭火慢烤、熬一鍋花生醬。客人會怎麼說？',
                     en: 'Run a satay stall outside an old kopitiam: blend lemongrass and turmeric, thread the skewers, grill over charcoal and simmer a pot of peanut sauce. What will the customers say?',
-                    ms: 'Buka gerai sate di depan kopitiam lama: kisar serai dan kunyit, cucuk daging, bakar atas bara arang dan masak seperiuk kuah kacang. Apa agaknya kata pelanggan?' },
+                    ms: 'Buka gerai satay di depan kopitiam lama: kisar serai dan kunyit, cucuk daging, bakar atas bara arang dan masak seperiuk kuah kacang. Apa agaknya kata pelanggan?' },
     modeRibbon:   { zh: 'Kopitiam 模式', en: 'Kopitiam Mode', ms: 'Mod Kopitiam' },
     modeDesc:     { zh: '打醃料 → 醃肉 → 串肉 → 炭烤 → 花生醬 → 上菜', en: 'Paste → Marinate → Skewer → Grill → Sauce → Serve', ms: 'Perapan → Perap → Cucuk → Bakar → Kuah → Hidang' },
     start:        { zh: '開檔 ▶', en: 'Open the Stall ▶', ms: 'Buka Gerai ▶' },
@@ -30,13 +30,13 @@
     // 步驟
     step1: { zh: '打醃料', en: 'Blend the Paste', ms: 'Kisar Perapan' },
     step2: { zh: '醃肉', en: 'Marinate', ms: 'Perap Daging' },
-    step3: { zh: '串肉', en: 'Skewer', ms: 'Cucuk Sate' },
+    step3: { zh: '串肉', en: 'Skewer', ms: 'Cucuk Satay' },
     step4: { zh: '炭烤', en: 'Grill', ms: 'Bakar' },
     step5: { zh: '煮花生醬', en: 'Peanut Sauce', ms: 'Kuah Kacang' },
     step6: { zh: '擺盤', en: 'Plate Up', ms: 'Hidang' },
     hint1: { zh: '點食材丟進果汁機，再<b>按住「打碎」</b>。經典沙爹少不了香茅和薑黃！',
              en: 'Tap ingredients to drop them in, then <b>hold “Blend”</b>. Classic satay always has lemongrass and turmeric!',
-             ms: 'Tekan bahan untuk masukkan ke dalam pengisar, kemudian <b>tekan dan tahan “Kisar”</b>. Sate yang sedap mesti ada serai dan kunyit!' },
+             ms: 'Tekan bahan untuk masukkan ke dalam pengisar, kemudian <b>tekan dan tahan “Kisar”</b>. Satay yang sedap mesti ada serai dan kunyit!' },
     hint2: { zh: '選一種肉，<b>點碗抓一抓</b>讓醬料入味，再決定要醃多久。',
              en: 'Pick a meat, <b>tap the bowl</b> to massage in the paste, then choose how long to marinate it.',
              ms: 'Pilih daging, <b>tekan mangkuk</b> untuk gaul dengan perapan, kemudian pilih berapa lama hendak diperap.' },
@@ -45,7 +45,7 @@
              ms: '<b>Rendam lidi dahulu</b> supaya tidak terbakar. Tekan “Cucuk!” bila penanda berada di zon hijau.' },
     hint4: { zh: '<b>點肉串翻面</b>。肉串下面的小條是背面熟度，綠色最剛好。扇火會變旺，刷油更香！',
              en: '<b>Tap a skewer to flip it.</b> The bar underneath shows the underside — green is just right. Fan for more heat, baste for more flavour!',
-             ms: '<b>Tekan sate untuk terbalikkan.</b> Bar di bawah menunjukkan bahagian bawah — hijau paling sempurna. Kipas untuk api lebih marak, sapu minyak supaya lebih wangi!' },
+             ms: '<b>Tekan satay untuk terbalikkan.</b> Bar di bawah menunjukkan bahagian bawah — hijau paling sempurna. Kipas untuk api lebih marak, sapu minyak supaya lebih wangi!' },
     hint5: { zh: '把材料丟進鍋裡，<b>按住「小火慢煮」</b>，讓熬煮條停在綠色區。',
              en: 'Add the ingredients, then <b>hold “Simmer”</b> until the bar sits in the green.',
              ms: 'Masukkan bahan, kemudian <b>tekan dan tahan “Masak”</b> sehingga bar berada di zon hijau.' },
@@ -160,7 +160,7 @@
     legend: {
       zh: { name: '加影傳說', desc: '香茅、薑黃、炭香、花生醬全部到位。加影來的老師傅吃了一口，默默把你的照片貼上牆。', quote: '哇，這才叫沙爹啊！' },
       en: { name: 'Kajang Legend', desc: 'Lemongrass, turmeric, smoky char and peanut sauce — all spot on. A veteran satay master from Kajang took one bite and quietly pinned your photo on the wall.', quote: 'Wah, now this is real satay!' },
-      ms: { name: 'Legenda Kajang', desc: 'Serai, kunyit, bau arang dan kuah kacang — semuanya cukup rasa. Tukang sate veteran dari Kajang rasa sekali, terus tampal gambar anda di dinding.', quote: 'Wah, ini baru betul sate!' },
+      ms: { name: 'Legenda Kajang', desc: 'Serai, kunyit, bau arang dan kuah kacang — semuanya cukup rasa. Tukang satay veteran dari Kajang rasa sekali, terus tampal gambar anda di dinding.', quote: 'Wah, ini baru betul satay!' },
     },
     star: {
       zh: { name: '夜市人氣王', desc: '隊伍排到馬路對面，連隔壁賣煎蕊的阿姨都跑來買。', quote: '老闆，再來二十支！' },
@@ -175,7 +175,7 @@
     home: {
       zh: { name: '媽媽的味道', desc: '不算完美，但很有家的感覺，就像開齋節時家裡烤的那一盤。', quote: '還蠻好吃的嘛！' },
       en: { name: 'Just Like Mum’s', desc: 'Not perfect, but it tastes like home — like the plate the family grills for Hari Raya.', quote: 'Not bad at all!' },
-      ms: { name: 'Air Tangan Mak', desc: 'Tak sempurna, tapi rasa macam masakan rumah — macam sate yang dibakar di rumah masa Hari Raya.', quote: 'Sedap juga ni!' },
+      ms: { name: 'Air Tangan Mak', desc: 'Tak sempurna, tapi rasa macam masakan rumah — macam satay yang dibakar di rumah masa Hari Raya.', quote: 'Sedap juga ni!' },
     },
     okay: {
       zh: { name: '還可以啦', desc: '能吃，不過大家都禮貌性地多點了幾杯冰奶茶。', quote: '嗯…還可以啦。' },
@@ -190,12 +190,12 @@
     durian: {
       zh: { name: '榴槤沙爹', desc: '整條街都聞到了。一半的人逃跑，另一半在排隊。', quote: '這是…什麼新口味？！' },
       en: { name: 'Durian Satay', desc: 'The whole street can smell it. Half the people ran away; the other half are queuing.', quote: 'What… new flavour is this?!' },
-      ms: { name: 'Sate Durian', desc: 'Satu jalan boleh bau. Separuh orang lari, separuh lagi beratur.', quote: 'Ini… perisa baru apa ni?!' },
+      ms: { name: 'Satay Durian', desc: 'Satu jalan boleh bau. Separuh orang lari, separuh lagi beratur.', quote: 'Ini… perisa baru apa ni?!' },
     },
     kopi: {
       zh: { name: '咖啡沙爹', desc: 'Kopitiam 限定創意料理，烤肉吃起來像早上那杯咖啡烏。', quote: '老闆，你是不是把早餐和晚餐搞混了？' },
       en: { name: 'Kopi Satay', desc: 'A kopitiam exclusive. The meat tastes just like your morning kopi O.', quote: 'Boss, did you mix up breakfast and dinner?' },
-      ms: { name: 'Sate Kopi', desc: 'Menu istimewa kopitiam. Rasa dagingnya sebiji macam kopi O pagi tadi.', quote: 'Boss, tertukar sarapan dengan makan malam ke?' },
+      ms: { name: 'Satay Kopi', desc: 'Menu istimewa kopitiam. Rasa dagingnya sebiji macam kopi O pagi tadi.', quote: 'Boss, tertukar sarapan dengan makan malam ke?' },
     },
     fire: {
       zh: { name: '竹籤大火', desc: '竹籤沒泡水，烤到一半整排燒起來。趕來的消防員順便買了十支。', quote: '著火了！著火了！' },
@@ -205,7 +205,7 @@
     charcoal: {
       zh: { name: '黑炭串', desc: '肉跟炭已經分不出來了，可以直接丟回爐子當燃料。', quote: '這是炭還是肉？' },
       en: { name: 'Charcoal Sticks', desc: 'You can’t tell the meat from the charcoal anymore. Might as well toss it back in as fuel.', quote: 'Is this… charcoal or meat?' },
-      ms: { name: 'Sate Arang', desc: 'Dah tak boleh beza daging dengan arang. Campak balik dalam pemanggang buat bahan api.', quote: 'Ini arang ke daging?' },
+      ms: { name: 'Satay Arang', desc: 'Dah tak boleh beza daging dengan arang. Campak balik dalam pemanggang buat bahan api.', quote: 'Ini arang ke daging?' },
     },
     raw: {
       zh: { name: '半生不熟', desc: '裡面還是粉紅色的，客人默默放下竹籤。', quote: '老闆，這個…還沒熟吧？' },
@@ -220,17 +220,17 @@
     plain: {
       zh: { name: '白肉串', desc: '醃料裡一樣香料都沒有，吃起來就是烤白肉。', quote: '香茅呢？薑黃呢？靈魂呢？' },
       en: { name: 'Plain Skewers', desc: 'Not a single spice in the paste — it’s just plain grilled meat.', quote: 'Where’s the lemongrass? The turmeric? The soul?' },
-      ms: { name: 'Sate Kosong', desc: 'Perapan langsung tiada rempah. Rasanya macam daging bakar biasa saja.', quote: 'Mana serai? Mana kunyit? Mana jiwanya?' },
+      ms: { name: 'Satay Kosong', desc: 'Perapan langsung tiada rempah. Rasanya macam daging bakar biasa saja.', quote: 'Mana serai? Mana kunyit? Mana jiwanya?' },
     },
     nosauce: {
       zh: { name: '沒有花生的花生醬', desc: '沙爹沒有花生醬，就像椰漿飯沒有參巴醬。', quote: '醬呢？我的花生醬呢？' },
       en: { name: 'Peanut Sauce, No Peanuts', desc: 'Satay without peanut sauce is like nasi lemak without sambal.', quote: 'Where’s the sauce? My peanut sauce?' },
-      ms: { name: 'Kuah Tanpa Kacang', desc: 'Sate tanpa kuah kacang macam nasi lemak tanpa sambal.', quote: 'Mana kuah? Kuah kacang saya mana?' },
+      ms: { name: 'Kuah Tanpa Kacang', desc: 'Satay tanpa kuah kacang macam nasi lemak tanpa sambal.', quote: 'Mana kuah? Kuah kacang saya mana?' },
     },
     western: {
       zh: { name: '洋派沙爹', desc: '加了番茄醬和美乃滋的花生醬。外國遊客很喜歡，本地人沉默了。', quote: '這個…很有創意。' },
       en: { name: 'Fusion Satay', desc: 'Peanut sauce with ketchup and mayo. The tourists loved it; the locals went quiet.', quote: 'Interesting… very interesting.' },
-      ms: { name: 'Sate Gaya Barat', desc: 'Kuah kacang campur sos tomato dan mayonis. Pelancong suka, orang tempatan diam saja.', quote: 'Menarik… sangat menarik.' },
+      ms: { name: 'Satay Gaya Barat', desc: 'Kuah kacang campur sos tomato dan mayonis. Pelancong suka, orang tempatan diam saja.', quote: 'Menarik… sangat menarik.' },
     },
     sweet: {
       zh: { name: '甜到蛀牙', desc: '糖下太多，吃完得去看牙醫。', quote: '甜死了！' },
